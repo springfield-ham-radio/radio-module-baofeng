@@ -1,3 +1,9 @@
+## [4.2.2](https://github.com/springfield-ham-radio/radio-module-baofeng/compare/v4.2.1...v4.2.2) (2026-12-14)
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([a560e5e](https://github.com/springfield-ham-radio/radio-module-baofeng/commit/a560e5e030e4ede4b0597ffaf1e1e45302e68dbc))
+
 ## [4.2.1](https://github.com/springfield-ham-radio/radio-module-baofeng/compare/v4.2.0...v4.2.1) (2026-12-14)
 
 ### Bug Fixes
