@@ -1,3 +1,9 @@
+## [4.2.3](https://github.com/springfield-ham-radio/radio-module-baofeng/compare/v4.2.2...v4.2.3) (2026-12-15)
+
+### Bug Fixes
+
+* **uv5r:** menu 33 BAND as a VHF/UHF select ([#51](https://github.com/springfield-ham-radio/radio-module-baofeng/issues/51)) ([#52](https://github.com/springfield-ham-radio/radio-module-baofeng/issues/52)) ([c29d647](https://github.com/springfield-ham-radio/radio-module-baofeng/commit/c29d647d796a01c724df40b4e2cc2d627f7ecf01))
+
 ## [4.2.2](https://github.com/springfield-ham-radio/radio-module-baofeng/compare/v4.2.1...v4.2.2) (2026-12-14)
 
 ### Bug Fixes
