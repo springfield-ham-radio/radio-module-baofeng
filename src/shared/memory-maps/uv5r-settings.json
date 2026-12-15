@@ -1829,12 +1829,16 @@
           "id": "band",
           "type": "u8",
           "value": {
-            "kind": "boolean"
+            "kind": "enum",
+            "values": [
+              "VHF",
+              "UHF"
+            ]
           },
           "ui": {
             "group": "advanced",
             "label": "Band",
-            "widget": "switch",
+            "widget": "select",
             "subgroup": "vfo",
             "menu": {
               "number": 33,
