@@ -65,7 +65,7 @@ describe('UV-5R clone handshake', () => {
     expect(config.id.name).toContain('UV-5R Plus');
     expect(config.description).toContain('UV-5R Plus');
     expect(config.description).toContain('High/Low');
-    expect(config.version).toBe('3.8.0');
+    expect(config.version).toBe('3.8.1');
   });
 
   it('accepts the CHIRP UV-5R ident without a firmware allowlist', () => {
