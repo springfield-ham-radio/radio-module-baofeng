@@ -5,7 +5,7 @@
     "name": "Baofeng UV-5R / UV-5R Plus",
     "manufacturer": "Baofeng"
   },
-  "version": "3.8.0",
+  "version": "3.8.1",
   "minApiVersion": "18.0.1",
   "description": "UV-5R, UV-5RE Plus, and UV-5R Plus (2-band, High/Low power)",
   "capabilities": {
