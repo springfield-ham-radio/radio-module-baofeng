@@ -9,44 +9,64 @@ const rootDirectory = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 type ProtocolStep = {
   send?: unknown;
-  write?: unknown;
+  expect?: unknown;
+  extract?: unknown;
   read?: { send?: unknown };
-  ack?: { send?: unknown };
 };
+
+const WRITE_COMMAND = 0x57;
 
 function readJson(relativePath: string): unknown {
   return JSON.parse(readFileSync(join(rootDirectory, relativePath), 'utf8'));
 }
 
-function collectSendArrays(step: ProtocolStep, into: unknown[][] = []): unknown[][] {
-  if (Array.isArray(step.send)) {
-    into.push(step.send);
+function collectByKey(value: unknown, key: string, into: unknown[] = []): unknown[] {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectByKey(item, key, into);
+    }
+    return into;
   }
-  if (step.read && Array.isArray(step.read.send)) {
-    into.push(step.read.send);
+
+  if (!value || typeof value !== 'object') {
+    return into;
   }
-  if (step.ack && Array.isArray(step.ack.send)) {
-    into.push(step.ack.send);
+
+  for (const [childKey, child] of Object.entries(value)) {
+    if (childKey === key) {
+      into.push(child);
+    }
+    collectByKey(child, key, into);
   }
+
   return into;
 }
 
-function firstSendToken(send: unknown[]): string | undefined {
-  const first = send[0];
-  if (typeof first === 'string') {
-    return first;
+function literalByte(token: unknown): number | undefined {
+  if (typeof token === 'number') {
+    return token;
   }
-  if (typeof first === 'number') {
-    return `0x${first.toString(16).padStart(2, '0')}`;
+  if (typeof token !== 'string' || token.startsWith('$')) {
+    return undefined;
   }
-  return undefined;
+  if (/^0x[0-9a-f]{1,2}$/i.test(token)) {
+    return Number.parseInt(token.slice(2), 16);
+  }
+  return token.length === 1 ? token.charCodeAt(0) : undefined;
 }
 
-function sendsStartWithWriteCommand(sends: unknown[][]): boolean {
-  return sends.some((send) => {
-    const first = firstSendToken(send);
-    return first === 'W' || first === '0x57' || first === '0x57'.toLowerCase();
-  });
+function protocolSections(config: Record<string, unknown>): unknown[] {
+  return [config.readMemory, config.writeMemory, config.onError];
+}
+
+function startsWithWriteCommand(config: Record<string, unknown>): boolean {
+  return collectByKey(protocolSections(config), 'send').some(
+    (send) => Array.isArray(send) && literalByte(send[0]) === WRITE_COMMAND,
+  );
+}
+
+function hasWriteStep(config: Record<string, unknown>): boolean {
+  return collectByKey(protocolSections(config), 'write').length > 0;
 }
 
 describe('Baofeng DM-32UV read-only config', () => {
@@ -93,17 +113,30 @@ describe('Baofeng DM-32UV read-only config', () => {
   });
 
   it('has no write steps and no outbound frames starting with W', () => {
-    const readSends = config.readMemory.flatMap((step) => collectSendArrays(step));
-    const writeSends = config.writeMemory.flatMap((step) => collectSendArrays(step));
+    const raw = config as unknown as Record<string, unknown>;
 
-    for (const step of config.readMemory) {
-      expect(step).not.toHaveProperty('write');
-    }
-    for (const step of config.writeMemory) {
-      expect(step).not.toHaveProperty('write');
+    expect(collectByKey(protocolSections(raw), 'send').length).toBeGreaterThan(0);
+    expect(hasWriteStep(raw)).toBe(false);
+    expect(startsWithWriteCommand(raw)).toBe(false);
+  });
+
+  it('detects write steps and W frames at any nesting depth', () => {
+    const readStep = { read: { segments: ['mainConfig'], send: ['R'], expect: { bytes: 1 } } };
+    const cases: Array<Record<string, unknown>> = [
+      { readMemory: [{ send: ['W', '0x00'] }] },
+      { readMemory: [{ send: ['0X57'] }] },
+      { readMemory: [{ send: [87] }] },
+      { readMemory: [{ read: { send: ['0x57', '$address:u24le'] } }] },
+      { readMemory: [{ read: { ...readStep.read, ack: { send: ['W'] } } }] },
+      { readMemory: [], onError: { readMemory: [{ send: ['W'] }] } },
+    ];
+
+    for (const candidate of cases) {
+      expect(startsWithWriteCommand(candidate)).toBe(true);
     }
 
-    expect(sendsStartWithWriteCommand([...readSends, ...writeSends])).toBe(false);
+    expect(hasWriteStep({ readMemory: [], writeMemory: [{ write: { segments: ['mainConfig'] } }] })).toBe(true);
+    expect(startsWithWriteCommand({ readMemory: [readStep] })).toBe(false);
   });
 
   it('locks serial to 115200 with DTR and RTS', () => {
