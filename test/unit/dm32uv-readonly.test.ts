@@ -1,4 +1,5 @@
 import { validateRadioDialogMessage } from '@springfield/ham-radio-api';
+import { validateConfiguration } from '@springfield/ham-radio-registry';
 import { SchemaValidator } from '@springfield/ham-radio-utils';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -100,6 +101,20 @@ describe('Baofeng DM-32UV read-only config', () => {
   it('passes schema and protocol lint', () => {
     const result = new SchemaValidator().validateRadioProtocol(config);
     expect(result.valid).toBe(true);
+  });
+
+  it('passes registry validateConfiguration with empty writeMemory', () => {
+    const fromDisk = readJson('configs/baofeng-dm32uv.json');
+    const validation = validateConfiguration(fromDisk);
+    expect(validation).toEqual({ errors: [], isValid: true, warnings: [] });
+    expect((fromDisk as { writeMemory: unknown[] }).writeMemory).toEqual([]);
+  });
+
+  it('fails registry validateConfiguration when writeMemory is missing', () => {
+    const { writeMemory: _removed, ...withoutWriteMemory } = config as Record<string, unknown>;
+    const validation = validateConfiguration(withoutWriteMemory);
+    expect(validation.isValid).toBe(false);
+    expect(validation.errors).toContain('Configuration must have write memory protocol');
   });
 
   it('declares read-only capabilities and an empty writeMemory', () => {
