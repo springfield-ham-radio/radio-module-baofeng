@@ -172,18 +172,21 @@ describe('Baofeng DM-32UV read-only config', () => {
     expect(readStep?.read?.send).toEqual(['R', '$address:u24le', '$length:u16le']);
   });
 
-  it('omits memoryMap and codec', () => {
-    expect(config.memoryMap).toBeUndefined();
-    expect(config.codec).toBeUndefined();
+  it('references the DM-32UV channel map and memoryMap codec', () => {
+    expect(config.codec).toEqual({ type: 'memoryMap' });
+    expect(config.memoryMap).toEqual({ $ref: '../src/shared/memory-maps/dm32uv-channels.json' });
+
+    const map = readJson('src/shared/memory-maps/dm32uv-channels.json');
+    expect(new SchemaValidator().validateMemoryMap(map).valid).toBe(true);
   });
 
-  it('extracts firmware with a 19-byte V 0x01 reply and gates on DM32 prefix', () => {
+  it('extracts firmware from variable-length V 0x01 and gates on DM32 prefix', () => {
     const firmwareStep = config.readMemory.find(
       (step) => Array.isArray(step.send) && step.send.includes('0x01') && step.send[0] === 'V',
     );
-    expect(firmwareStep?.expect).toEqual({ bytes: 19 });
+    expect(firmwareStep?.expect).toEqual(['V', '0x01', '$length', '$data']);
     expect(firmwareStep?.extract).toEqual({
-      firmwareVersion: { offset: 3, type: 'ascii', trim: 'nul' },
+      firmwareVersion: { offset: 0, type: 'ascii', trim: 'nul' },
     });
     expect(config.firmware.variable).toBe('firmwareVersion');
     expect(config.firmware.match).toEqual({ prefix: 'DM32.' });
@@ -206,6 +209,6 @@ describe('Baofeng DM-32UV read-only config', () => {
     expect(packageJson.springfield.supportedRadios).toContain('baofeng-dm32uv');
     expect(config.id.model).toBe('baofeng-dm32uv');
     expect(config.version).toBe('1.0.0');
-    expect(config.minApiVersion).toBe('18.8.0');
+    expect(config.minApiVersion).toBe('18.14.0');
   });
 });

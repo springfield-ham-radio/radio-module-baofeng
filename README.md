@@ -1,6 +1,6 @@
 # radio-module-baofeng
 
-JSON radio module for Baofeng UV-5R, UV-5RE Plus, and UV-5R Plus (2-band, High/Low power). Clone-protocol memory read and write; no live CAT. Also includes **Baofeng DM-32UV** as a read-only raw backup driver (819,200-byte codeplug image; no decode or write). The 3-power UV-5R+ (CHIRP's BF-F8HP) and the Quansheng UV-5R Plus (CHIRP's UV-K5) are different radios and are not this driver.
+JSON radio module for Baofeng UV-5R, UV-5RE Plus, and UV-5R Plus (2-band, High/Low power). Clone-protocol memory read and write; no live CAT. Also includes **Baofeng DM-32UV** as a read-only driver: 819,200-byte codeplug backup with memory-channel decode (no write). The 3-power UV-5R+ (CHIRP's BF-F8HP) and the Quansheng UV-5R Plus (CHIRP's UV-K5) are different radios and are not this driver.
 
 Install from HamBench (**Preferences → Radios**). Each radio is its own release zip on GitHub Releases, not an npm runtime dependency of the app.
 
