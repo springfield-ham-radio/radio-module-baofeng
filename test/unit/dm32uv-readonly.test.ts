@@ -177,11 +177,11 @@ describe('Baofeng DM-32UV read-only config', () => {
     expect(config.codec).toBeUndefined();
   });
 
-  it('extracts firmware with a 17-byte V 0x01 reply and gates on DM32 prefix', () => {
+  it('extracts firmware with a 19-byte V 0x01 reply and gates on DM32 prefix', () => {
     const firmwareStep = config.readMemory.find(
       (step) => Array.isArray(step.send) && step.send.includes('0x01') && step.send[0] === 'V',
     );
-    expect(firmwareStep?.expect).toEqual({ bytes: 17 });
+    expect(firmwareStep?.expect).toEqual({ bytes: 19 });
     expect(firmwareStep?.extract).toEqual({
       firmwareVersion: { offset: 3, type: 'ascii', trim: 'nul' },
     });
