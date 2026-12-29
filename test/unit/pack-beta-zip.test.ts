@@ -75,9 +75,10 @@ describe('pack:beta for baofeng-uv5r', { sequential: true }, () => {
       forceAll: true,
       releaseVersion: '9.9.9',
     });
-    expect(releaseResult.zips).toHaveLength(1);
+    const uv5rReleaseZip = releaseResult.zips.find((zip) => zip.modelId === 'baofeng-uv5r');
+    expect(uv5rReleaseZip).toBeDefined();
 
-    const listing = spawnSync('unzip', ['-Z1', releaseResult.zips[0]!.zipPath], { encoding: 'utf8' });
+    const listing = spawnSync('unzip', ['-Z1', uv5rReleaseZip!.zipPath], { encoding: 'utf8' });
     expect(listing.status).toBe(0);
     const releaseZipPaths = listing.stdout
       .trim()

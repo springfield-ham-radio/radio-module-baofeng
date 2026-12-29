@@ -45,7 +45,8 @@
     "configPath": "configs",
     "sharedPath": "src/shared",
     "supportedRadios": [
-      "baofeng-uv5r"
+      "baofeng-uv5r",
+      "baofeng-dm32uv"
     ],
     "capabilities": {
       "dslProtocols": true,
