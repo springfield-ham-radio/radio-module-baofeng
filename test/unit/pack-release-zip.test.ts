@@ -53,6 +53,11 @@ describe('packRadioModuleReleases', () => {
       'src/shared/schemas/settings-schema.json',
     ]);
 
+    expect(zipEntries(zipForModel(result.zips, 'baofeng-dm32uv').zipPath)).toEqual([
+      'configs/baofeng-dm32uv.json',
+      'src/shared/memory-maps/dm32uv-channels.json',
+    ]);
+
     expect(result.zips.map((zip) => zip.modelId).sort()).toEqual(['baofeng-dm32uv', 'baofeng-uv5r']);
     expect(result.catalogEntries.map((entry) => entry.id).sort()).toEqual(['baofeng-dm32uv', 'baofeng-uv5r']);
     const uv5rCatalog = result.catalogEntries.find((entry) => entry.id === 'baofeng-uv5r');

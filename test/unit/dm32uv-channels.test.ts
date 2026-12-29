@@ -70,86 +70,111 @@ function writeChannelRecord(
   record.set(options.txTone ?? [0xff, 0xff], 0x23);
 }
 
-/** Maps logical tags 0x12–0x41 to shuffled physical pages; decoys use other tags. */
-function buildShuffledPagedImage(): Uint8Array {
+type RecordOptions = Parameters<typeof writeChannelRecord>[1];
+
+/**
+ * Builds a physical image whose logical pages 0x12–0x41 sit on shuffled physical pages.
+ * Every other page carries a decoy tag (0x00, 0xFE or 0xFF) that the channel struct never uses.
+ */
+function buildPagedImage(headerCount: number, records: Array<[number, RecordOptions | 'fill00' | 'fillFF']>): Uint8Array {
   const image = new Uint8Array(IMAGE_SIZE).fill(0xff);
-  const logicalTagToPhysical = new Map<number, number>([
-    [0x12, 5],
-    [0x13, 2],
-    [0x14, 8],
-    [0x15, 1],
-    [0x16, 11],
-    [0x17, 3],
-    [0x18, 7],
-    [0x19, 4],
-    [0x1a, 9],
-    [0x1b, 0],
-    [0x1c, 6],
-  ]);
-  for (let physical = 0; physical < image.length / PAGE_SIZE; physical += 1) {
-    image[physical * PAGE_SIZE + TAG_OFFSET] = physical % 3 === 0 ? 0xfe : physical % 5 === 0 ? 0x00 : 0xff;
+  const pageCount = IMAGE_SIZE / PAGE_SIZE;
+  const decoyTags = [0x00, 0xfe, 0xff];
+  for (let physical = 0; physical < pageCount; physical += 1) {
+    image[physical * PAGE_SIZE + TAG_OFFSET] = decoyTags[physical % decoyTags.length]!;
   }
-  for (const [tag, physical] of logicalTagToPhysical) {
-    image.fill(0xff, physical * PAGE_SIZE, physical * PAGE_SIZE + TAG_OFFSET);
+
+  const logicalTagToPhysical = new Map<number, number>();
+  for (let tag = 0x12; tag <= 0x41; tag += 1) {
+    const physical = ((tag - 0x12) * 37 + 11) % pageCount;
+    logicalTagToPhysical.set(tag, physical);
     image[physical * PAGE_SIZE + TAG_OFFSET] = tag;
   }
 
   const physForLogical = (logical: number): number => {
-    const tag = logical >>> 12;
-    const physical = logicalTagToPhysical.get(tag);
+    const physical = logicalTagToPhysical.get(logical >>> 12);
     if (physical === undefined) {
-      throw new Error(`missing physical page for logical tag 0x${tag.toString(16)}`);
+      throw new Error(`missing physical page for logical 0x${logical.toString(16)}`);
     }
     return physical * PAGE_SIZE + (logical & (PAGE_SIZE - 1));
   };
 
-  const headerCount = 91;
   image[physForLogical(HEADER_COUNT_LOGICAL)] = headerCount & 0xff;
   image[physForLogical(HEADER_COUNT_LOGICAL + 1)] = headerCount >> 8;
 
-  const patch = (index: number, options: Parameters<typeof writeChannelRecord>[1]) => {
+  for (const [index, options] of records) {
     const record = new Uint8Array(48);
-    writeChannelRecord(record, options);
+    if (options === 'fill00') {
+      record.fill(0x00);
+    } else if (options === 'fillFF') {
+      record.fill(0xff);
+    } else {
+      writeChannelRecord(record, options);
+    }
     image.set(record, physForLogical(channelLogicalAddress(index)));
-  };
-
-  patch(0, {
-    name: 'TEST ALPHA',
-    rxHz: 146_520_000,
-    txHz: 146_520_000,
-    byte18: 0x04,
-    byte19: 0x80,
-    rxTone: [0x00, 0x10],
-    txTone: [0x23, 0x80],
-  });
-  patch(1, {
-    name: 'TEST BRAVO',
-    rxHz: 439_500_000,
-    txHz: 431_900_000,
-    byte18: 0x1c,
-    byte19: 0x00,
-    byte1d: 0x11,
-  });
-  image.fill(0x00, physForLogical(channelLogicalAddress(2)), physForLogical(channelLogicalAddress(2)) + 48);
-  image.fill(0xff, physForLogical(channelLogicalAddress(3)), physForLogical(channelLogicalAddress(3)) + 48);
-  patch(83, {
-    name: 'TEST CHARLIE',
-    rxHz: 145_350_000,
-    txHz: 144_750_000,
-    byte18: 0x0a,
-    rxTone: [0x73, 0x12],
-  });
-  patch(84, {
-    name: 'TEST DELTA',
-    rxHz: 446_006_250,
-    txHz: 446_006_250,
-    byte18: 0x02,
-    txTone: [0x54, 0xc7],
-  });
-  patch(90, { name: 'TEST ECHO', rxHz: 433_500_000, txHz: 433_500_000 });
-  patch(91, { name: 'TEST LEFTOVER', rxHz: 145_500_000, txHz: 145_500_000 });
+  }
 
   return image;
+}
+
+/**
+ * Byte 0x18: mode bits 7-4, TX inhibit bit 3, power bits 2-1, reserved bit 0.
+ * Byte 0x19: bandwidth bit 7, reserved bits 6-0.
+ * Byte 0x1D: reserved bits 7-5, timeslot bit 4, color code bits 3-0.
+ */
+function buildShuffledPagedImage(): Uint8Array {
+  return buildPagedImage(91, [
+    [
+      0,
+      {
+        name: 'TEST ALPHA',
+        rxHz: 146_520_000,
+        txHz: 146_520_000,
+        byte18: 0b0000_0_10_0,
+        byte19: 0b1_0000000,
+        rxTone: [0x00, 0x10],
+        txTone: [0x23, 0x80],
+      },
+    ],
+    [
+      1,
+      {
+        name: 'TEST BRAVO',
+        rxHz: 439_500_000,
+        txHz: 431_900_000,
+        byte18: 0b0001_1_10_0,
+        byte19: 0b0_0000000,
+        byte1d: 0b000_1_1100,
+      },
+    ],
+    [2, 'fill00'],
+    [3, 'fillFF'],
+    [
+      83,
+      {
+        name: 'TEST CHARLIE',
+        rxHz: 145_350_000,
+        txHz: 144_750_000,
+        byte18: 0b0010_1_01_1,
+        byte19: 0b0_1111111,
+        byte1d: 0b111_0_0111,
+        rxTone: [0x73, 0x12],
+      },
+    ],
+    [
+      84,
+      {
+        name: 'TEST DELTA',
+        rxHz: 446_006_250,
+        txHz: 446_006_250,
+        byte18: 0b0011_0_00_0,
+        byte19: 0b1_1111111,
+        txTone: [0x54, 0xc7],
+      },
+    ],
+    [90, { name: 'TEST ECHO', rxHz: 433_500_000, txHz: 433_500_000 }],
+    [91, { name: 'TEST LEFTOVER', rxHz: 145_500_000, txHz: 145_500_000 }],
+  ]);
 }
 
 function logicalTagToPhysicalPage(contents: Uint8Array, tag: number): number | undefined {
@@ -206,16 +231,54 @@ describe('Baofeng DM-32UV channel memory map', () => {
     });
     expect(channels[1]).toMatchObject({
       name: 'TEST BRAVO',
+      rxFreq: 439_500_000,
+      txFreq: 431_900_000,
       channelMode: 'Digital',
       txForbid: true,
       powerLevel: 'High',
       bandwidth: '12.5 kHz',
       timeslot: 'TS2',
-      colorCode: 1,
+      colorCode: 12,
+      rxTone: { mode: 'none' },
+      txTone: { mode: 'none' },
     });
-    expect(channels[83]?.name).toBe('TEST CHARLIE');
-    expect(channels[84]?.txTone).toEqual({ mode: 'dcs', code: 754, polarity: 'R' });
+    expect(channels[83]).toMatchObject({
+      name: 'TEST CHARLIE',
+      rxFreq: 145_350_000,
+      txFreq: 144_750_000,
+      channelMode: 'Fixed Analog',
+      txForbid: true,
+      powerLevel: 'Medium',
+      bandwidth: '12.5 kHz',
+      timeslot: 'TS1',
+      colorCode: 7,
+      rxTone: { mode: 'ctcss', value: 1273 },
+    });
+    expect(channels[84]).toMatchObject({
+      name: 'TEST DELTA',
+      rxFreq: 446_006_250,
+      channelMode: 'Fixed Digital',
+      txForbid: false,
+      powerLevel: 'Low',
+      bandwidth: '25 kHz',
+      txTone: { mode: 'dcs', code: 754, polarity: 'R' },
+    });
     expect(channels[90]?.name).toBe('TEST ECHO');
+  });
+
+  it('decodes the last slot of page 0x13, the first slot of page 0x14, and slot 3999 on page 0x41', () => {
+    const image = buildPagedImage(4000, [
+      [168, { name: 'TEST FOXTROT', rxHz: 145_000_000, txHz: 145_000_000 }],
+      [169, { name: 'TEST GOLF', rxHz: 435_000_000, txHz: 435_000_000 }],
+      [3999, { name: 'TEST HOTEL', rxHz: 438_000_000, txHz: 430_400_000 }],
+    ]);
+    const channels = decodeMemoryMap(memoryMap, image, memoryConfig).channels as Array<Record<string, unknown> | null>;
+
+    const used = channels.flatMap((channel, index) => (channel ? [index] : []));
+    expect(used).toEqual([168, 169, 3999]);
+    expect(channels[168]).toMatchObject({ name: 'TEST FOXTROT', rxFreq: 145_000_000 });
+    expect(channels[169]).toMatchObject({ name: 'TEST GOLF', rxFreq: 435_000_000 });
+    expect(channels[3999]).toMatchObject({ name: 'TEST HOTEL', rxFreq: 438_000_000, txFreq: 430_400_000 });
   });
 
   it('maps decoded rows through the program codec without re-encoding the image', () => {
@@ -233,7 +296,11 @@ describe('Baofeng DM-32UV channel memory map', () => {
     expect(Buffer.compare(Buffer.from(encoded.contents), before)).toBe(0);
   });
 
-  it('places channel 3999 at logical 0x410F0', () => {
+  it('computes fixture addresses from the spec layout', () => {
+    expect(channelLogicalAddress(83)).toBe(0x12_fa0);
+    expect(channelLogicalAddress(84)).toBe(0x13_000);
+    expect(channelLogicalAddress(168)).toBe(0x13_fc0);
+    expect(channelLogicalAddress(169)).toBe(0x14_000);
     expect(channelLogicalAddress(3999)).toBe(0x41_0f0);
   });
 
