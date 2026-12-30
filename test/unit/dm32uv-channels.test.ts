@@ -1,5 +1,10 @@
 import { RadioToneType, type RadioMemoryConfig, type RadioMemoryMap, type RadioModelId } from '@springfield/ham-radio-api';
-import { createMemoryMapCodec, decodeMemoryMap, SchemaValidator } from '@springfield/ham-radio-utils';
+import {
+  createMemoryMapCodec,
+  decodeMemoryMap,
+  memoryMapChannelDisplayLabel,
+  SchemaValidator,
+} from '@springfield/ham-radio-utils';
 import { MockLogLayer } from 'loglayer';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,9 +24,12 @@ const modelId = 'baofeng-dm32uv' as RadioModelId;
 const PAGE_SIZE = 4096;
 const TAG_OFFSET = 4095;
 const IMAGE_SIZE = 819_200;
-const HEADER_COUNT_LOGICAL = 0x12_000;
+const CHANNEL_HEADER_LOGICAL = 0x12_000;
+const ZONE_HEADER_LOGICAL = 0x5c_000;
 const MIN_PLAUSIBLE_HZ = 108_000_000;
 const MAX_PLAUSIBLE_HZ = 520_000_000;
+const MAX_ZONE_COUNT = 250;
+const MAX_ZONE_MEMBERS = 64;
 
 function createCodec() {
   return createMemoryMapCodec({
@@ -30,6 +38,28 @@ function createCodec() {
     memoryConfig,
     logger: new MockLogLayer(),
   });
+}
+
+/** Logical zone index → byte offset in the logical mainConfig image. */
+function zoneLogicalAddress(index: number): number {
+  if (index < 28) {
+    return 0x5c_010 + index * 145;
+  }
+  const rest = index - 28;
+  return 0x5d_000 + Math.floor(rest / 28) * 0x1000 + (rest % 28) * 145;
+}
+
+type ZoneRecordOptions = { name: string; memberCount: number; members: number[] };
+
+function writeZoneRecord(record: Uint8Array, options: ZoneRecordOptions): void {
+  record.fill(0xff);
+  record.set([...Buffer.from(options.name.padEnd(11, '\0').slice(0, 11), 'latin1')], 0);
+  record[0x10] = options.memberCount;
+  for (let index = 0; index < Math.min(64, options.members.length); index += 1) {
+    const member = options.members[index]!;
+    record[0x11 + index * 2] = member & 0xff;
+    record[0x12 + index * 2] = member >> 8;
+  }
 }
 
 /** Logical channel index → byte offset in the logical mainConfig image. */
@@ -76,7 +106,17 @@ type RecordOptions = Parameters<typeof writeChannelRecord>[1];
  * Builds a physical image whose logical pages 0x12–0x41 sit on shuffled physical pages.
  * Every other page carries a decoy tag (0x00, 0xFE or 0xFF) that the channel struct never uses.
  */
-function buildPagedImage(headerCount: number, records: Array<[number, RecordOptions | 'fill00' | 'fillFF']>): Uint8Array {
+type ZoneImageOptions = {
+  headerCount: number;
+  headerMetadata?: boolean;
+  records: Array<[number, ZoneRecordOptions | 'fill00' | 'fillFF']>;
+};
+
+function buildPagedImage(
+  channelHeaderCount: number,
+  channelRecords: Array<[number, RecordOptions | 'fill00' | 'fillFF']>,
+  zones?: ZoneImageOptions,
+): Uint8Array {
   const image = new Uint8Array(IMAGE_SIZE).fill(0xff);
   const pageCount = IMAGE_SIZE / PAGE_SIZE;
   const decoyTags = [0x00, 0xfe, 0xff];
@@ -85,10 +125,16 @@ function buildPagedImage(headerCount: number, records: Array<[number, RecordOpti
   }
 
   const logicalTagToPhysical = new Map<number, number>();
-  for (let tag = 0x12; tag <= 0x41; tag += 1) {
-    const physical = ((tag - 0x12) * 37 + 11) % pageCount;
+  const mapTag = (tag: number, salt: number) => {
+    const physical = (salt * 37 + 11) % pageCount;
     logicalTagToPhysical.set(tag, physical);
     image[physical * PAGE_SIZE + TAG_OFFSET] = tag;
+  };
+  for (let tag = 0x12; tag <= 0x41; tag += 1) {
+    mapTag(tag, tag - 0x12);
+  }
+  for (let tag = 0x5c; tag <= 0x64; tag += 1) {
+    mapTag(tag, tag - 0x5c + 100);
   }
 
   const physForLogical = (logical: number): number => {
@@ -99,10 +145,10 @@ function buildPagedImage(headerCount: number, records: Array<[number, RecordOpti
     return physical * PAGE_SIZE + (logical & (PAGE_SIZE - 1));
   };
 
-  image[physForLogical(HEADER_COUNT_LOGICAL)] = headerCount & 0xff;
-  image[physForLogical(HEADER_COUNT_LOGICAL + 1)] = headerCount >> 8;
+  image[physForLogical(CHANNEL_HEADER_LOGICAL)] = channelHeaderCount & 0xff;
+  image[physForLogical(CHANNEL_HEADER_LOGICAL + 1)] = channelHeaderCount >> 8;
 
-  for (const [index, options] of records) {
+  for (const [index, options] of channelRecords) {
     const record = new Uint8Array(48);
     if (options === 'fill00') {
       record.fill(0x00);
@@ -112,6 +158,26 @@ function buildPagedImage(headerCount: number, records: Array<[number, RecordOpti
       writeChannelRecord(record, options);
     }
     image.set(record, physForLogical(channelLogicalAddress(index)));
+  }
+
+  image[physForLogical(ZONE_HEADER_LOGICAL)] = zones?.headerCount ?? 0;
+  if (zones?.headerMetadata) {
+    for (let offset = 1; offset < 16; offset += 1) {
+      image[physForLogical(ZONE_HEADER_LOGICAL + offset)] = 0x10 + offset;
+    }
+  }
+  if (zones) {
+    for (const [index, options] of zones.records) {
+      const record = new Uint8Array(145);
+      if (options === 'fill00') {
+        record.fill(0x00);
+      } else if (options === 'fillFF') {
+        record.fill(0xff);
+      } else {
+        writeZoneRecord(record, options);
+      }
+      image.set(record, physForLogical(zoneLogicalAddress(index)));
+    }
   }
 
   return image;
@@ -187,21 +253,32 @@ function logicalTagToPhysicalPage(contents: Uint8Array, tag: number): number | u
   return undefined;
 }
 
-function readLogicalU16(contents: Uint8Array, logicalAddress: number): number {
-  const tag = logicalAddress >>> 12;
-  const physical = logicalTagToPhysicalPage(contents, tag);
+function readLogicalByte(contents: Uint8Array, logicalAddress: number): number {
+  const physical = logicalTagToPhysicalPage(contents, logicalAddress >>> 12);
   if (physical === undefined) {
     return 0;
   }
   const offset = physical * PAGE_SIZE + (logicalAddress & (PAGE_SIZE - 1));
-  return (contents[offset] ?? 0) | ((contents[offset + 1] ?? 0) << 8);
+  return contents[offset] ?? 0;
+}
+
+function readLogicalU16(contents: Uint8Array, logicalAddress: number): number {
+  return readLogicalByte(contents, logicalAddress) | (readLogicalByte(contents, logicalAddress + 1) << 8);
 }
 
 function headerChannelCount(contents: Uint8Array): number {
-  return Math.min(4000, readLogicalU16(contents, HEADER_COUNT_LOGICAL));
+  return Math.min(4000, readLogicalU16(contents, CHANNEL_HEADER_LOGICAL));
 }
 
-describe('Baofeng DM-32UV channel memory map', () => {
+function headerZoneCount(contents: Uint8Array): number {
+  return Math.min(MAX_ZONE_COUNT, readLogicalByte(contents, ZONE_HEADER_LOGICAL));
+}
+
+function minimalChannel(name: string): RecordOptions {
+  return { name, rxHz: 146_520_000, txHz: 146_520_000 };
+}
+
+describe('Baofeng DM-32UV memory map', () => {
   it('passes memory-map schema validation', () => {
     const result = new SchemaValidator().validateMemoryMap(memoryMap);
     expect(result.valid).toBe(true);
@@ -296,12 +373,71 @@ describe('Baofeng DM-32UV channel memory map', () => {
     expect(Buffer.compare(Buffer.from(encoded.contents), before)).toBe(0);
   });
 
-  it('computes fixture addresses from the spec layout', () => {
+  it('computes channel and zone fixture addresses from the spec layout', () => {
     expect(channelLogicalAddress(83)).toBe(0x12_fa0);
     expect(channelLogicalAddress(84)).toBe(0x13_000);
     expect(channelLogicalAddress(168)).toBe(0x13_fc0);
     expect(channelLogicalAddress(169)).toBe(0x14_000);
     expect(channelLogicalAddress(3999)).toBe(0x41_0f0);
+    expect(zoneLogicalAddress(27)).toBe(0x5c_f5b);
+    expect(zoneLogicalAddress(27) + 145).toBe(0x5c_fec);
+    expect(zoneLogicalAddress(28)).toBe(0x5d_000);
+    expect(zoneLogicalAddress(55) + 145).toBe(0x5d_fdc);
+    expect(zoneLogicalAddress(56)).toBe(0x5e_000);
+    expect(zoneLogicalAddress(249) + 145).toBe(0x64_eba);
+  });
+
+  it('decodes zones with u8 count, 1-based members, and page 0x5E groupPad', () => {
+    const image = buildPagedImage(
+      4000,
+      [
+        [0, minimalChannel('TEST ALPHA')],
+        [84, minimalChannel('TEST DELTA')],
+        [3999, minimalChannel('TEST HOTEL')],
+      ],
+      {
+        headerCount: 57,
+        headerMetadata: true,
+        records: [
+          [0, { name: 'ZONE ONE', memberCount: 6, members: [1, 85, 0, 4001, 1, 4000, 2] }],
+          [1, 'fill00'],
+          [2, 'fillFF'],
+          [3, { name: 'ZONE TWO', memberCount: 2, members: [85, 1, 4000] }],
+          [27, { name: 'ZONE LAST', memberCount: 1, members: [4000] }],
+          [28, { name: 'ZONE NEXT', memberCount: 1, members: [1] }],
+          [55, { name: 'ZONE P5D', memberCount: 1, members: [1] }],
+          [56, { name: 'ZONE P5E', memberCount: 1, members: [1] }],
+          [57, { name: 'ZONE LEFTOVER', memberCount: 1, members: [1] }],
+        ],
+      },
+    );
+    const program = createCodec().decode({ contents: image, radioModel: modelId });
+
+    expect(program.settings).toEqual({});
+    expect(program.zones).toHaveLength(6);
+    expect(program.zones?.map((zone) => zone.zoneNumber)).toEqual([0, 3, 27, 28, 55, 56]);
+    expect(program.zones?.[0]).toMatchObject({
+      name: 'ZONE ONE',
+      channels: [0, 84, 3999],
+    });
+    expect(program.zones?.[1]).toMatchObject({ name: 'ZONE TWO', channels: [84, 0] });
+    expect(program.zones?.[2]?.channels).toEqual([3999]);
+    expect(program.zones?.[3]?.channels).toEqual([0]);
+    expect(program.zones?.[4]?.channels).toEqual([0]);
+    expect(program.zones?.[5]?.channels).toEqual([0]);
+    expect(program.zones?.some((zone) => zone.zoneNumber === 57)).toBe(false);
+  });
+
+  it('uses displayNumberOffset 1 for slot labels while keeping channelNumber 0-based', () => {
+    expect(memoryMap.channelBindings?.displayNumberOffset).toBe(1);
+    expect(memoryMapChannelDisplayLabel(memoryMap, 0)).toBe('1');
+    expect(memoryMapChannelDisplayLabel(memoryMap, 3999)).toBe('4000');
+
+    const program = createCodec().decode({
+      contents: buildPagedImage(1, [[0, minimalChannel('TEST ALPHA')]]),
+      radioModel: modelId,
+    });
+    expect(program.channels[0]?.channelNumber).toBe(0);
   });
 
   const capturePath = process.env.DM32_CAPTURE_PATH;
@@ -311,9 +447,20 @@ describe('Baofeng DM-32UV channel memory map', () => {
 
     const codec = createCodec();
     const program = codec.decode({ contents: bytes, radioModel: modelId });
-    const headerCount = headerChannelCount(bytes);
+    const channelCount = headerChannelCount(bytes);
+    const zoneCount = headerZoneCount(bytes);
 
-    expect(program.channels.length).toBeLessThanOrEqual(headerCount);
+    expect(program.channels.length).toBeLessThanOrEqual(channelCount);
+    if (program.zones) {
+      expect(program.zones.length).toBeLessThanOrEqual(zoneCount);
+      for (const zone of program.zones) {
+        expect(zone.channels.length).toBeLessThanOrEqual(MAX_ZONE_MEMBERS);
+        for (const channelNumber of zone.channels) {
+          expect(channelNumber).toBeGreaterThanOrEqual(0);
+          expect(channelNumber).toBeLessThan(4000);
+        }
+      }
+    }
 
     for (const row of program.channels) {
       const rx = row.radioChannel.receiveFrequency;
