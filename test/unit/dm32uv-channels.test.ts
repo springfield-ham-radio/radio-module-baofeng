@@ -102,16 +102,16 @@ function writeChannelRecord(
 
 type RecordOptions = Parameters<typeof writeChannelRecord>[1];
 
-/**
- * Builds a physical image whose logical pages 0x12–0x41 sit on shuffled physical pages.
- * Every other page carries a decoy tag (0x00, 0xFE or 0xFF) that the channel struct never uses.
- */
 type ZoneImageOptions = {
   headerCount: number;
-  headerMetadata?: boolean;
   records: Array<[number, ZoneRecordOptions | 'fill00' | 'fillFF']>;
 };
 
+/**
+ * Builds a physical image whose logical pages 0x12–0x41 (channels) and 0x5C–0x64 (zones)
+ * sit on shuffled physical pages. Every other page carries a decoy tag (0x00, 0xFE or 0xFF).
+ * With zones, header bytes 0x5C001–0x5C00F are non-zero so a u16 count read would differ.
+ */
 function buildPagedImage(
   channelHeaderCount: number,
   channelRecords: Array<[number, RecordOptions | 'fill00' | 'fillFF']>,
@@ -161,12 +161,10 @@ function buildPagedImage(
   }
 
   image[physForLogical(ZONE_HEADER_LOGICAL)] = zones?.headerCount ?? 0;
-  if (zones?.headerMetadata) {
+  if (zones) {
     for (let offset = 1; offset < 16; offset += 1) {
       image[physForLogical(ZONE_HEADER_LOGICAL + offset)] = 0x10 + offset;
     }
-  }
-  if (zones) {
     for (const [index, options] of zones.records) {
       const record = new Uint8Array(145);
       if (options === 'fill00') {
@@ -397,7 +395,6 @@ describe('Baofeng DM-32UV memory map', () => {
       ],
       {
         headerCount: 57,
-        headerMetadata: true,
         records: [
           [0, { name: 'ZONE ONE', memberCount: 6, members: [1, 85, 0, 4001, 1, 4000, 2] }],
           [1, 'fill00'],
@@ -407,25 +404,21 @@ describe('Baofeng DM-32UV memory map', () => {
           [28, { name: 'ZONE NEXT', memberCount: 1, members: [1] }],
           [55, { name: 'ZONE P5D', memberCount: 1, members: [1] }],
           [56, { name: 'ZONE P5E', memberCount: 1, members: [1] }],
-          [57, { name: 'ZONE LEFTOVER', memberCount: 1, members: [1] }],
+          [57, { name: 'ZONE EXTRA', memberCount: 1, members: [1] }],
         ],
       },
     );
     const program = createCodec().decode({ contents: image, radioModel: modelId });
 
     expect(program.settings).toEqual({});
-    expect(program.zones).toHaveLength(6);
-    expect(program.zones?.map((zone) => zone.zoneNumber)).toEqual([0, 3, 27, 28, 55, 56]);
-    expect(program.zones?.[0]).toMatchObject({
-      name: 'ZONE ONE',
-      channels: [0, 84, 3999],
-    });
-    expect(program.zones?.[1]).toMatchObject({ name: 'ZONE TWO', channels: [84, 0] });
-    expect(program.zones?.[2]?.channels).toEqual([3999]);
-    expect(program.zones?.[3]?.channels).toEqual([0]);
-    expect(program.zones?.[4]?.channels).toEqual([0]);
-    expect(program.zones?.[5]?.channels).toEqual([0]);
-    expect(program.zones?.some((zone) => zone.zoneNumber === 57)).toBe(false);
+    expect(program.zones).toEqual([
+      { zoneNumber: 0, name: 'ZONE ONE', channels: [0, 84, 3999] },
+      { zoneNumber: 3, name: 'ZONE TWO', channels: [84, 0] },
+      { zoneNumber: 27, name: 'ZONE LAST', channels: [3999] },
+      { zoneNumber: 28, name: 'ZONE NEXT', channels: [0] },
+      { zoneNumber: 55, name: 'ZONE P5D', channels: [0] },
+      { zoneNumber: 56, name: 'ZONE P5E', channels: [0] },
+    ]);
   });
 
   it('uses displayNumberOffset 1 for slot labels while keeping channelNumber 0-based', () => {
@@ -451,14 +444,13 @@ describe('Baofeng DM-32UV memory map', () => {
     const zoneCount = headerZoneCount(bytes);
 
     expect(program.channels.length).toBeLessThanOrEqual(channelCount);
-    if (program.zones) {
-      expect(program.zones.length).toBeLessThanOrEqual(zoneCount);
-      for (const zone of program.zones) {
-        expect(zone.channels.length).toBeLessThanOrEqual(MAX_ZONE_MEMBERS);
-        for (const channelNumber of zone.channels) {
-          expect(channelNumber).toBeGreaterThanOrEqual(0);
-          expect(channelNumber).toBeLessThan(4000);
-        }
+    const zones = program.zones ?? [];
+    expect(zones.length).toBeLessThanOrEqual(zoneCount);
+    for (const zone of zones) {
+      expect(zone.channels.length).toBeLessThanOrEqual(MAX_ZONE_MEMBERS);
+      for (const channelNumber of zone.channels) {
+        expect(channelNumber).toBeGreaterThanOrEqual(0);
+        expect(channelNumber).toBeLessThan(4000);
       }
     }
 
