@@ -145,6 +145,11 @@ const DISPLAY_FUNC_MENU: Array<{
   { id: 'dateFormat', item: 16, label: 'Date Format', order: 161, subgroup: 'time-set' },
 ];
 
+const APRS_MENU: Array<{ id: string; item: number; label: string; order: number }> = [
+  { id: 'aprsInterval', item: 5, label: 'Intervals Set', order: 50 },
+  { id: 'aprsUploadBeacon', item: 7, label: 'Upload Beacon', order: 70 },
+];
+
 const GNSS_MENU: Array<{ id: string; item: number; label: string; order: number }> = [
   { id: 'gnssEnabled', item: 1, label: 'GNSS On/Off', order: 10 },
   { id: 'timeZone', item: 3, label: 'Time Zone', order: 30 },
@@ -369,7 +374,7 @@ const SETTINGS_UI_ORDER_BY_GROUP: Record<
   keys: KEYS_MENU_LAYOUT.map((entry) => entry.id),
   other: OTHER_FUNC_MENU.map((entry) => entry.id),
   gps: GNSS_MENU.map((entry) => entry.id),
-  aprs: ['aprsInterval', 'aprsUploadBeacon'],
+  aprs: APRS_MENU.map((entry) => entry.id),
 };
 
 function settingsUiGroups(): RadioMemoryMapUiGroup[] {
@@ -823,6 +828,29 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       expect(ui?.group, id).toBe('cps');
       expect(ui?.subgroup, id).toBe('cps-display');
       expect(ui?.menu, id).toBeUndefined();
+    }
+  });
+
+  it('maps menu 10 APRS per Bryan on-radio hand check', () => {
+    expect(memoryMap.groups?.find((group) => group.id === 'aprs')?.label).toBe('10 APRS');
+
+    const fieldById = new Map(
+      settingsStruct()
+        .fields.filter((field) => !field.reserved)
+        .map((field) => [field.id, field]),
+    );
+    const aprsFields = settingsStruct().fields.filter((field) => !field.reserved && field.ui?.group === 'aprs');
+    expect(aprsFields.every((field) => APRS_MENU.some((entry) => entry.id === field.id))).toBe(true);
+    expect(aprsFields.every((field) => field.ui?.menu)).toBe(true);
+
+    const aprs = settingsUiGroups().find((group) => group.id === 'aprs')!;
+    expect(aprs.fields.map((field) => field.fieldId)).toEqual(APRS_MENU.map((entry) => entry.id));
+
+    for (const { id, item, label, order } of APRS_MENU) {
+      const ui = fieldById.get(id)?.ui;
+      expect(ui?.label, id).toBe(label);
+      expect(ui?.order, id).toBe(order);
+      expect(ui?.menu, id).toEqual({ number: item, code: '10 APRS' });
     }
   });
 

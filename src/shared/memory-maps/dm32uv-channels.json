@@ -2479,7 +2479,7 @@
           },
           "ui": {
             "group": "aprs",
-            "label": "APRS Interval",
+            "label": "Intervals Set",
             "widget": "integer",
             "writable": false,
             "unit": "s",

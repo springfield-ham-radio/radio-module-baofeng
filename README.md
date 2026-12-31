@@ -10,6 +10,8 @@ JSON radio module for Baofeng UV-5R, UV-5RE Plus, and UV-5R Plus (2-band, High/L
 
 **9 GNSS** — `gnssEnabled` 1 GNSS On/Off; `timeZone` 3 Time Zone; `positionFormat` 4 Disp Format; `gnssMode` 5 GNSS Mode. Item 2 (GNSS Info) is a status screen, not decoded. CPS subgroup **GNSS**: `distanceUnit`, `speedUnit`, `gpsReportInterval` (no menu).
 
+**10 APRS** — `aprsInterval` 5 Intervals Set; `aprsUploadBeacon` 7 Upload Beacon. Items 1–4, 6, and 8 are not decoded. CPS subgroup **APRS fixed beacon**: `aprsFixedLat`, `aprsFixedLatDir`, `aprsFixedLon`, `aprsFixedLonDir` (no menu).
+
 Install from HamBench (**Preferences → Radios**). Each radio is its own release zip on GitHub Releases, not an npm runtime dependency of the app.
 
 Docs: [Install radios](https://springfield-ham-radio.github.io/ham-radio-docs/guide/install-radios.html) · [Create a module](https://springfield-ham-radio.github.io/ham-radio-docs/developer/radio-module-dev.html) · [UV-5R protocol](https://springfield-ham-radio.github.io/ham-radio-docs/developer/protocols/dsl.html)
