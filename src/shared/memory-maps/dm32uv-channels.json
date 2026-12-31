@@ -47,10 +47,6 @@
           "label": "Startup"
         },
         {
-          "id": "cps-voice",
-          "label": "Tones"
-        },
-        {
           "id": "cps-keys",
           "label": "Keys"
         },
@@ -617,13 +613,16 @@
             "kind": "boolean"
           },
           "ui": {
-            "group": "cps",
-            "label": "Boot Tone",
+            "group": "voice",
+            "label": "StartUp Sound",
             "widget": "switch",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 10,
-            "subgroup": "cps-voice"
+            "description": "Played at power-on. verify (CHIRP/qdmr vs MIT bit position; settled by on-radio hand check).",
+            "order": 90,
+            "menu": {
+              "number": 9,
+              "code": "6-1-1 Voice Func"
+            }
           }
         },
         {
@@ -634,13 +633,16 @@
             "kind": "boolean"
           },
           "ui": {
-            "group": "cps",
+            "group": "voice",
             "label": "Voice Prompt",
             "widget": "switch",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 20,
-            "subgroup": "cps-voice"
+            "description": "Spoken voice announcements. verify (CHIRP/qdmr vs MIT bit position; settled by on-radio hand check).",
+            "order": 100,
+            "menu": {
+              "number": 10,
+              "code": "6-1-1 Voice Func"
+            }
           }
         },
         {
@@ -1591,8 +1593,12 @@
             "label": "Key Lock",
             "widget": "select",
             "writable": false,
-            "description": "Whether the keypad lock is manual or automatic. Radio menu: 6-1-2 Key Functions.",
-            "order": 10
+            "description": "Whether the keypad lock is manual or automatic.",
+            "order": 10,
+            "menu": {
+              "number": 1,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
@@ -1605,12 +1611,16 @@
           },
           "ui": {
             "group": "keys",
-            "label": "Auto Lock Delay",
+            "label": "Delay Time",
             "widget": "integer",
             "writable": false,
             "unit": "s",
-            "description": "Seconds of idle time before the keypad locks automatically. 0 means off; the radio's menu offers 5 to 60 seconds. Radio menu: 6-1-2 Key Functions (Delay Time).",
-            "order": 20
+            "description": "Seconds of idle time before the keypad locks automatically. 0 means off; the radio's menu offers 5 to 60 seconds. verify.",
+            "order": 11,
+            "menu": {
+              "number": 1,
+              "code": "6-1-2 Key Functions › Key Lock"
+            }
           }
         },
         {
@@ -1665,13 +1675,15 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-keys",
-            "label": "SK1 Short",
+            "group": "keys",
+            "label": "Press SK1 Short",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 30
+            "order": 20,
+            "menu": {
+              "number": 2,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
@@ -1726,13 +1738,15 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-keys",
-            "label": "SK1 Long",
+            "group": "keys",
+            "label": "Press SK1 Long",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 40
+            "order": 30,
+            "menu": {
+              "number": 3,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
@@ -1787,13 +1801,15 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-keys",
-            "label": "SK2 Short",
+            "group": "keys",
+            "label": "Press SK2 Short",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 50
+            "order": 40,
+            "menu": {
+              "number": 4,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
@@ -1848,13 +1864,15 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-keys",
-            "label": "SK2 Long",
+            "group": "keys",
+            "label": "Press SK2 Long",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 60
+            "order": 50,
+            "menu": {
+              "number": 5,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
@@ -1918,13 +1936,15 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-keys",
-            "label": "P1 Short",
+            "group": "keys",
+            "label": "Press P1 Short",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 70
+            "order": 60,
+            "menu": {
+              "number": 6,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
@@ -1979,13 +1999,15 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-keys",
-            "label": "P1 Long",
+            "group": "keys",
+            "label": "Press P1 Long",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 80
+            "order": 70,
+            "menu": {
+              "number": 7,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
@@ -2040,13 +2062,15 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-keys",
-            "label": "P2 Short",
+            "group": "keys",
+            "label": "Press P2 Short",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 90
+            "order": 80,
+            "menu": {
+              "number": 8,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
@@ -2101,13 +2125,15 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-keys",
-            "label": "P2 Long",
+            "group": "keys",
+            "label": "Press P2 Long",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 100
+            "order": 90,
+            "menu": {
+              "number": 9,
+              "code": "6-1-2 Key Functions"
+            }
           }
         },
         {
