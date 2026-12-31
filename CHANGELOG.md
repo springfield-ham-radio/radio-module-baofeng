@@ -1,3 +1,9 @@
+## [4.2.4](https://github.com/springfield-ham-radio/radio-module-baofeng/compare/v4.2.3...v4.2.4) (2026-12-31)
+
+### Bug Fixes
+
+* **deps:** pin minimatch 11.0.31 for GHSA-p9q2-3w37-w9wr ([#64](https://github.com/springfield-ham-radio/radio-module-baofeng/issues/64)) ([acc938c](https://github.com/springfield-ham-radio/radio-module-baofeng/commit/acc938c18110c592b5ce72bafe25b219d3fa6b05))
+
 ## [4.2.3](https://github.com/springfield-ham-radio/radio-module-baofeng/compare/v4.2.2...v4.2.3) (2026-12-15)
 
 ### Bug Fixes
