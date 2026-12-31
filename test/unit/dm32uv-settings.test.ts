@@ -1,9 +1,11 @@
 import type { RadioMemoryConfig, RadioMemoryMap, RadioModelId } from '@springfield/ham-radio-api';
 import {
+  collectMemoryMapUiGroups,
   createMemoryMapCodec,
   decodeMemoryMap,
   encodeMemoryMap,
   SchemaValidator,
+  type RadioMemoryMapUiGroup,
 } from '@springfield/ham-radio-utils';
 import { MockLogLayer } from 'loglayer';
 import { readFileSync } from 'node:fs';
@@ -162,6 +164,180 @@ const KEY_FUNCTION_BY_CODE: Record<number, string> = {
   42: 'Man Down Alarm',
 };
 const KEY_FUNCTION_COUNT = 43;
+
+/** Architect UI regrouping for PR #66 (menu paths as group labels). */
+const SETTINGS_UI_GROUP_IDS = ['voice', 'keys', 'display', 'other', 'gps', 'aprs', 'cps'] as const;
+
+type SettingsUiSpec = { group: (typeof SETTINGS_UI_GROUP_IDS)[number]; subgroup?: string; order: number };
+
+const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
+  radioSilent: { group: 'voice', order: 10 },
+  lowBatteryTone: { group: 'voice', order: 20 },
+  keyTone: { group: 'voice', order: 30 },
+  smsPromptTone: { group: 'voice', order: 40 },
+  groupCallTone: { group: 'voice', order: 50 },
+  privateCallTone: { group: 'voice', order: 60 },
+  callEndTone: { group: 'voice', order: 70 },
+  talkPermitTone: { group: 'voice', order: 80 },
+  keyLockMode: { group: 'keys', order: 10 },
+  autoLockDelay: { group: 'keys', order: 20 },
+  backlightBrightness: { group: 'display', order: 10 },
+  backlightDuration: { group: 'display', order: 20 },
+  powerOnDisplay: { group: 'display', order: 30 },
+  callFontColor: { group: 'display', order: 40 },
+  channelAColor: { group: 'display', order: 50 },
+  channelBColor: { group: 'display', order: 60 },
+  zoneAColor: { group: 'display', order: 70 },
+  zoneBColor: { group: 'display', order: 80 },
+  vfoModeA: { group: 'display', order: 90 },
+  vfoModeB: { group: 'display', order: 91 },
+  displayModeA: { group: 'display', order: 92 },
+  displayModeB: { group: 'display', order: 93 },
+  dualWatch: { group: 'display', order: 100 },
+  disableLeds: { group: 'display', order: 130 },
+  menuExitTime: { group: 'display', order: 140 },
+  showClock: { group: 'display', subgroup: 'time-set', order: 150 },
+  dateFormat: { group: 'display', subgroup: 'time-set', order: 151 },
+  autoPowerOff: { group: 'other', order: 10 },
+  txTimeout: { group: 'other', order: 20 },
+  totPreAlert: { group: 'other', order: 30 },
+  voxLevel: { group: 'other', order: 40 },
+  voxDelay: { group: 'other', order: 50 },
+  analogMicGain: { group: 'other', order: 70 },
+  digitalMicGain: { group: 'other', order: 80 },
+  powerSave: { group: 'other', order: 100 },
+  weatherAlarm: { group: 'other', order: 130 },
+  tbstFrequency: { group: 'other', order: 140 },
+  steMode: { group: 'other', order: 150 },
+  smsFormat: { group: 'other', order: 170 },
+  privateCallMatch: { group: 'other', order: 180 },
+  groupCallMatch: { group: 'other', order: 190 },
+  gnssEnabled: { group: 'gps', order: 10 },
+  timeZone: { group: 'gps', order: 30 },
+  positionFormat: { group: 'gps', order: 40 },
+  gnssMode: { group: 'gps', order: 50 },
+  aprsInterval: { group: 'aprs', order: 50 },
+  aprsUploadBeacon: { group: 'aprs', order: 70 },
+  powerOnLine1: { group: 'cps', subgroup: 'cps-startup', order: 10 },
+  powerOnLine2: { group: 'cps', subgroup: 'cps-startup', order: 20 },
+  allowMcuReset: { group: 'cps', subgroup: 'cps-startup', order: 30 },
+  bootTone: { group: 'cps', subgroup: 'cps-voice', order: 10 },
+  voicePrompt: { group: 'cps', subgroup: 'cps-voice', order: 20 },
+  knobLock: { group: 'cps', subgroup: 'cps-keys', order: 10 },
+  sideKeyLock: { group: 'cps', subgroup: 'cps-keys', order: 20 },
+  sk1Short: { group: 'cps', subgroup: 'cps-keys', order: 30 },
+  sk1Long: { group: 'cps', subgroup: 'cps-keys', order: 40 },
+  sk2Short: { group: 'cps', subgroup: 'cps-keys', order: 50 },
+  sk2Long: { group: 'cps', subgroup: 'cps-keys', order: 60 },
+  p1Short: { group: 'cps', subgroup: 'cps-keys', order: 70 },
+  p1Long: { group: 'cps', subgroup: 'cps-keys', order: 80 },
+  p2Short: { group: 'cps', subgroup: 'cps-keys', order: 90 },
+  p2Long: { group: 'cps', subgroup: 'cps-keys', order: 100 },
+  showVolumeChange: { group: 'cps', subgroup: 'cps-display', order: 10 },
+  standbyFontColor: { group: 'cps', subgroup: 'cps-display', order: 20 },
+  disableVfoMode: { group: 'cps', subgroup: 'cps-display', order: 30 },
+  mainBand: { group: 'cps', subgroup: 'cps-display', order: 40 },
+  distanceUnit: { group: 'cps', subgroup: 'cps-gps', order: 10 },
+  speedUnit: { group: 'cps', subgroup: 'cps-gps', order: 20 },
+  gpsReportInterval: { group: 'cps', subgroup: 'cps-gps', order: 30 },
+  aprsFixedLat: { group: 'cps', subgroup: 'cps-aprs', order: 10 },
+  aprsFixedLatDir: { group: 'cps', subgroup: 'cps-aprs', order: 20 },
+  aprsFixedLon: { group: 'cps', subgroup: 'cps-aprs', order: 30 },
+  aprsFixedLonDir: { group: 'cps', subgroup: 'cps-aprs', order: 40 },
+};
+
+const SETTINGS_UI_ORDER_BY_GROUP: Record<(typeof SETTINGS_UI_GROUP_IDS)[number], string[]> = {
+  voice: [
+    'radioSilent',
+    'lowBatteryTone',
+    'keyTone',
+    'smsPromptTone',
+    'groupCallTone',
+    'privateCallTone',
+    'callEndTone',
+    'talkPermitTone',
+  ],
+  keys: ['keyLockMode', 'autoLockDelay'],
+  display: [
+    'backlightBrightness',
+    'backlightDuration',
+    'powerOnDisplay',
+    'callFontColor',
+    'channelAColor',
+    'channelBColor',
+    'zoneAColor',
+    'zoneBColor',
+    'vfoModeA',
+    'vfoModeB',
+    'displayModeA',
+    'displayModeB',
+    'dualWatch',
+    'disableLeds',
+    'menuExitTime',
+    'showClock',
+    'dateFormat',
+  ],
+  other: [
+    'autoPowerOff',
+    'txTimeout',
+    'totPreAlert',
+    'voxLevel',
+    'voxDelay',
+    'analogMicGain',
+    'digitalMicGain',
+    'powerSave',
+    'weatherAlarm',
+    'tbstFrequency',
+    'steMode',
+    'smsFormat',
+    'privateCallMatch',
+    'groupCallMatch',
+  ],
+  gps: ['gnssEnabled', 'timeZone', 'positionFormat', 'gnssMode'],
+  aprs: ['aprsInterval', 'aprsUploadBeacon'],
+  cps: [
+    'powerOnLine1',
+    'powerOnLine2',
+    'allowMcuReset',
+    'bootTone',
+    'voicePrompt',
+    'knobLock',
+    'sideKeyLock',
+    'sk1Short',
+    'sk1Long',
+    'sk2Short',
+    'sk2Long',
+    'p1Short',
+    'p1Long',
+    'p2Short',
+    'p2Long',
+    'showVolumeChange',
+    'standbyFontColor',
+    'disableVfoMode',
+    'mainBand',
+    'distanceUnit',
+    'speedUnit',
+    'gpsReportInterval',
+    'aprsFixedLat',
+    'aprsFixedLatDir',
+    'aprsFixedLon',
+    'aprsFixedLonDir',
+  ],
+};
+
+function settingsUiGroups(): RadioMemoryMapUiGroup[] {
+  return collectMemoryMapUiGroups(memoryMap).filter((group) =>
+    (SETTINGS_UI_GROUP_IDS as readonly string[]).includes(group.id),
+  );
+}
+
+function flattenedSettingsFieldIds(group: RadioMemoryMapUiGroup): string[] {
+  const ids = group.fields.map((field) => field.fieldId);
+  for (const subgroup of group.groups) {
+    ids.push(...subgroup.fields.map((field) => field.fieldId));
+  }
+  return ids;
+}
 
 const KEY_FIELD_OFFSETS: Array<[string, number]> = [
   ['sk1Short', 0x4087],
@@ -443,6 +619,51 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     const image = buildSettingsImage();
     const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
     expect(decoded).toEqual(expectedFromFixture());
+  });
+
+  it('groups radio settings UI by radio menu path and sort order', () => {
+    expect(Object.keys(SETTINGS_UI_LAYOUT).sort()).toEqual(
+      settingsStruct()
+        .fields.filter((field) => !field.reserved)
+        .map((field) => field.id)
+        .sort(),
+    );
+
+    expect(memoryMap.groups?.map((group) => group.id)).toEqual([...SETTINGS_UI_GROUP_IDS]);
+    expect(memoryMap.groups?.find((group) => group.id === 'display')?.groups?.map((sub) => sub.id)).toEqual([
+      'time-set',
+    ]);
+    const cpsGroup = memoryMap.groups?.find((group) => group.id === 'cps');
+    expect(cpsGroup?.description).toBe(
+      'Set with the programming software; the radio has no menu for these.',
+    );
+    expect(cpsGroup?.groups?.map((subgroup) => subgroup.id)).toEqual([
+      'cps-startup',
+      'cps-voice',
+      'cps-keys',
+      'cps-display',
+      'cps-gps',
+      'cps-aprs',
+    ]);
+
+    const uiGroups = settingsUiGroups();
+    expect(uiGroups.map((group) => group.id)).toEqual([...SETTINGS_UI_GROUP_IDS]);
+
+    for (const field of settingsStruct().fields.filter((entry) => !entry.reserved)) {
+      const expected = SETTINGS_UI_LAYOUT[field.id];
+      expect(field.ui?.group, field.id).toBe(expected.group);
+      if (expected.subgroup) {
+        expect(field.ui?.subgroup, field.id).toBe(expected.subgroup);
+      } else {
+        expect(field.ui?.subgroup, field.id).toBeUndefined();
+      }
+      expect(field.ui?.order, field.id).toBe(expected.order);
+    }
+
+    for (const groupId of SETTINGS_UI_GROUP_IDS) {
+      const group = uiGroups.find((entry) => entry.id === groupId);
+      expect(flattenedSettingsFieldIds(group!), groupId).toEqual(SETTINGS_UI_ORDER_BY_GROUP[groupId]);
+    }
   });
 
   it('marks every field read-only and maps menu metadata', () => {
