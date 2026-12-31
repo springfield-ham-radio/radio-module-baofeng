@@ -28,14 +28,23 @@ function zipEntries(zipPath: string): string[] {
     .filter((line) => line.length > 0);
 }
 
+function zipForModel(
+  zips: Array<{ zipName: string; zipPath: string; modelId: string }>,
+  modelId: string,
+) {
+  const match = zips.find((zip) => zip.modelId === modelId);
+  expect(match).toBeDefined();
+  return match!;
+}
+
 describe('packRadioModuleReleases', () => {
   it('packs the UV-5R config, ref closure, and catalog entries', () => {
     const result = packRadioModuleReleases(rootDirectory, { forceAll: true, releaseVersion: '9.9.9' });
 
-    expect(result.zips).toHaveLength(1);
-    expect(result.zips[0]?.zipName).toBe('radio-module-baofeng-uv5r-3.8.1.zip');
+    const uv5rZip = zipForModel(result.zips, 'baofeng-uv5r');
+    expect(uv5rZip.zipName).toBe('radio-module-baofeng-uv5r-3.8.1.zip');
 
-    const entries = zipEntries(result.zips[0]!.zipPath);
+    const entries = zipEntries(uv5rZip.zipPath);
 
     expect(entries).toEqual([
       'configs/baofeng-uv5r.json',
@@ -44,8 +53,15 @@ describe('packRadioModuleReleases', () => {
       'src/shared/schemas/settings-schema.json',
     ]);
 
-    expect(result.catalogEntries).toHaveLength(1);
-    expect(result.catalogEntries[0]).toMatchObject({
+    expect(zipEntries(zipForModel(result.zips, 'baofeng-dm32uv').zipPath)).toEqual([
+      'configs/baofeng-dm32uv.json',
+      'src/shared/memory-maps/dm32uv-channels.json',
+    ]);
+
+    expect(result.zips.map((zip) => zip.modelId).sort()).toEqual(['baofeng-dm32uv', 'baofeng-uv5r']);
+    expect(result.catalogEntries.map((entry) => entry.id).sort()).toEqual(['baofeng-dm32uv', 'baofeng-uv5r']);
+    const uv5rCatalog = result.catalogEntries.find((entry) => entry.id === 'baofeng-uv5r');
+    expect(uv5rCatalog).toMatchObject({
       id: 'baofeng-uv5r',
       package: '@springfield/radio-module-baofeng-uv5r',
       manufacturer: 'Baofeng',
@@ -65,19 +81,19 @@ describe('packRadioModuleReleases', () => {
       }),
     );
 
-    expect(catalog.modules).toHaveLength(1);
-    expect(catalog.modules[0]?.integrity).toBe(result.zips[0]?.integrity);
+    const uv5rModule = catalog.modules.find((module) => module.id === 'baofeng-uv5r');
+    expect(uv5rModule?.integrity).toBe(uv5rZip.integrity);
 
     const expectedIntegrity = `sha256:${createHash('sha256')
-      .update(readFileSync(result.zips[0]!.zipPath))
+      .update(readFileSync(uv5rZip.zipPath))
       .digest('hex')}`;
-    expect(result.zips[0]?.integrity).toBe(expectedIntegrity);
+    expect(uv5rZip.integrity).toBe(expectedIntegrity);
   });
 
   it('skips radios whose config version is already on a release asset', () => {
     const result = packRadioModuleReleases(rootDirectory, {
       releaseVersion: '3.7.2',
-      publishedVersionsByModel: { 'baofeng-uv5r': '3.8.1' },
+      publishedVersionsByModel: { 'baofeng-uv5r': '3.8.1', 'baofeng-dm32uv': '1.0.0' },
     });
 
     expect(result.zips).toHaveLength(0);
@@ -134,8 +150,11 @@ describe('packRadioModuleReleases', () => {
       publishedVersionsByModel: highestPublishedConfigVersions(publishedNames),
     });
 
-    expect(result.zips.map((zip) => zip.zipName)).toEqual(['radio-module-baofeng-uv5r-3.8.1.zip']);
-    expect(result.catalogEntries[0]?.downloadUrl).toBe(
+    expect(result.zips.map((zip) => zip.zipName).sort()).toEqual(
+      ['radio-module-baofeng-dm32uv-1.0.0.zip', 'radio-module-baofeng-uv5r-3.8.1.zip'].sort(),
+    );
+    const uv5rCatalog = result.catalogEntries.find((entry) => entry.id === 'baofeng-uv5r');
+    expect(uv5rCatalog?.downloadUrl).toBe(
       'https://github.com/springfield-ham-radio/radio-module-baofeng/releases/download/v4.0.0/radio-module-baofeng-uv5r-3.8.1.zip',
     );
   });
