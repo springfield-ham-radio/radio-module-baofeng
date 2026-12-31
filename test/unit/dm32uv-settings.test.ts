@@ -49,7 +49,19 @@ const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
   { id: 'privateCallTone', number: 6, code: '6-1-1 Voice Func' },
   { id: 'callEndTone', number: 7, code: '6-1-1 Voice Func' },
   { id: 'talkPermitTone', number: 8, code: '6-1-1 Voice Func' },
+  { id: 'bootTone', number: 9, code: '6-1-1 Voice Func' },
+  { id: 'voicePrompt', number: 10, code: '6-1-1 Voice Func' },
   { id: 'lowBatteryTone', number: 2, code: '6-1-1 Voice Func' },
+  { id: 'keyLockMode', number: 1, code: '6-1-2 Key Functions' },
+  { id: 'autoLockDelay', number: 1, code: '6-1-2 Key Functions › Key Lock' },
+  { id: 'sk1Short', number: 2, code: '6-1-2 Key Functions' },
+  { id: 'sk1Long', number: 3, code: '6-1-2 Key Functions' },
+  { id: 'sk2Short', number: 4, code: '6-1-2 Key Functions' },
+  { id: 'sk2Long', number: 5, code: '6-1-2 Key Functions' },
+  { id: 'p1Short', number: 6, code: '6-1-2 Key Functions' },
+  { id: 'p1Long', number: 7, code: '6-1-2 Key Functions' },
+  { id: 'p2Short', number: 8, code: '6-1-2 Key Functions' },
+  { id: 'p2Long', number: 9, code: '6-1-2 Key Functions' },
   { id: 'backlightBrightness', number: 1, code: '6-1-3 Display Func' },
   { id: 'backlightDuration', number: 2, code: '6-1-3 Display Func' },
   { id: 'menuExitTime', number: 14, code: '6-1-3 Display Func' },
@@ -91,8 +103,6 @@ const CPS_ONLY = [
   'powerOnLine1',
   'powerOnLine2',
   'allowMcuReset',
-  'bootTone',
-  'voicePrompt',
   'showVolumeChange',
   'standbyFontColor',
   'disableVfoMode',
@@ -102,21 +112,56 @@ const CPS_ONLY = [
   'gpsReportInterval',
   'knobLock',
   'sideKeyLock',
-  'sk1Short',
-  'sk1Long',
-  'sk2Short',
-  'sk2Long',
-  'p1Short',
-  'p1Long',
-  'p2Short',
-  'p2Long',
   'aprsFixedLat',
   'aprsFixedLatDir',
   'aprsFixedLon',
   'aprsFixedLonDir',
 ];
 
-const KEY_FUNCTIONS_MENU_ONLY = ['keyLockMode', 'autoLockDelay'];
+/** On-radio menu items (fields with ui.menu) after Bryan hand-check menu fixes. */
+const ON_RADIO_MENU_FIELD_COUNT = 57;
+const CPS_ONLY_FIELD_COUNT = 16;
+
+const VOICE_MENU_ITEM_ORDER = [
+  'radioSilent',
+  'lowBatteryTone',
+  'keyTone',
+  'smsPromptTone',
+  'groupCallTone',
+  'privateCallTone',
+  'callEndTone',
+  'talkPermitTone',
+  'bootTone',
+  'voicePrompt',
+];
+
+const KEYS_MENU_LAYOUT: Array<{
+  id: string;
+  label: string;
+  number: number;
+  code: string;
+  order: number;
+}> = [
+  { id: 'keyLockMode', label: 'Key Lock', number: 1, code: '6-1-2 Key Functions', order: 10 },
+  {
+    id: 'autoLockDelay',
+    label: 'Delay Time',
+    number: 1,
+    code: '6-1-2 Key Functions › Key Lock',
+    order: 11,
+  },
+  { id: 'sk1Short', label: 'Press SK1 Short', number: 2, code: '6-1-2 Key Functions', order: 20 },
+  { id: 'sk1Long', label: 'Press SK1 Long', number: 3, code: '6-1-2 Key Functions', order: 30 },
+  { id: 'sk2Short', label: 'Press SK2 Short', number: 4, code: '6-1-2 Key Functions', order: 40 },
+  { id: 'sk2Long', label: 'Press SK2 Long', number: 5, code: '6-1-2 Key Functions', order: 50 },
+  { id: 'p1Short', label: 'Press P1 Short', number: 6, code: '6-1-2 Key Functions', order: 60 },
+  { id: 'p1Long', label: 'Press P1 Long', number: 7, code: '6-1-2 Key Functions', order: 70 },
+  { id: 'p2Short', label: 'Press P2 Short', number: 8, code: '6-1-2 Key Functions', order: 80 },
+  { id: 'p2Long', label: 'Press P2 Long', number: 9, code: '6-1-2 Key Functions', order: 90 },
+];
+
+const BOOT_VOICE_VERIFY =
+  'verify (CHIRP/qdmr vs MIT bit position; settled by on-radio hand check).';
 
 const KEY_FUNCTION_BY_CODE: Record<number, string> = {
   0: 'None',
@@ -179,8 +224,18 @@ const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
   privateCallTone: { group: 'voice', order: 60 },
   callEndTone: { group: 'voice', order: 70 },
   talkPermitTone: { group: 'voice', order: 80 },
+  bootTone: { group: 'voice', order: 90 },
+  voicePrompt: { group: 'voice', order: 100 },
   keyLockMode: { group: 'keys', order: 10 },
-  autoLockDelay: { group: 'keys', order: 20 },
+  autoLockDelay: { group: 'keys', order: 11 },
+  sk1Short: { group: 'keys', order: 20 },
+  sk1Long: { group: 'keys', order: 30 },
+  sk2Short: { group: 'keys', order: 40 },
+  sk2Long: { group: 'keys', order: 50 },
+  p1Short: { group: 'keys', order: 60 },
+  p1Long: { group: 'keys', order: 70 },
+  p2Short: { group: 'keys', order: 80 },
+  p2Long: { group: 'keys', order: 90 },
   backlightBrightness: { group: 'display', order: 10 },
   backlightDuration: { group: 'display', order: 20 },
   powerOnDisplay: { group: 'display', order: 30 },
@@ -221,18 +276,8 @@ const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
   powerOnLine1: { group: 'cps', subgroup: 'cps-startup', order: 10 },
   powerOnLine2: { group: 'cps', subgroup: 'cps-startup', order: 20 },
   allowMcuReset: { group: 'cps', subgroup: 'cps-startup', order: 30 },
-  bootTone: { group: 'cps', subgroup: 'cps-voice', order: 10 },
-  voicePrompt: { group: 'cps', subgroup: 'cps-voice', order: 20 },
   knobLock: { group: 'cps', subgroup: 'cps-keys', order: 10 },
   sideKeyLock: { group: 'cps', subgroup: 'cps-keys', order: 20 },
-  sk1Short: { group: 'cps', subgroup: 'cps-keys', order: 30 },
-  sk1Long: { group: 'cps', subgroup: 'cps-keys', order: 40 },
-  sk2Short: { group: 'cps', subgroup: 'cps-keys', order: 50 },
-  sk2Long: { group: 'cps', subgroup: 'cps-keys', order: 60 },
-  p1Short: { group: 'cps', subgroup: 'cps-keys', order: 70 },
-  p1Long: { group: 'cps', subgroup: 'cps-keys', order: 80 },
-  p2Short: { group: 'cps', subgroup: 'cps-keys', order: 90 },
-  p2Long: { group: 'cps', subgroup: 'cps-keys', order: 100 },
   showVolumeChange: { group: 'cps', subgroup: 'cps-display', order: 10 },
   standbyFontColor: { group: 'cps', subgroup: 'cps-display', order: 20 },
   disableVfoMode: { group: 'cps', subgroup: 'cps-display', order: 30 },
@@ -266,19 +311,7 @@ const SETTINGS_UI_DISPLAY_TOP_LEVEL: string[] = [
 
 const SETTINGS_UI_CPS_SUBGROUPS: Record<string, string[]> = {
   'cps-startup': ['powerOnLine1', 'powerOnLine2', 'allowMcuReset'],
-  'cps-voice': ['bootTone', 'voicePrompt'],
-  'cps-keys': [
-    'knobLock',
-    'sideKeyLock',
-    'sk1Short',
-    'sk1Long',
-    'sk2Short',
-    'sk2Long',
-    'p1Short',
-    'p1Long',
-    'p2Short',
-    'p2Long',
-  ],
+  'cps-keys': ['knobLock', 'sideKeyLock'],
   'cps-display': ['showVolumeChange', 'standbyFontColor', 'disableVfoMode', 'mainBand'],
   'cps-gps': ['distanceUnit', 'speedUnit', 'gpsReportInterval'],
   'cps-aprs': ['aprsFixedLat', 'aprsFixedLatDir', 'aprsFixedLon', 'aprsFixedLonDir'],
@@ -288,17 +321,8 @@ const SETTINGS_UI_ORDER_BY_GROUP: Record<
   Exclude<(typeof SETTINGS_UI_GROUP_IDS)[number], 'display' | 'cps'>,
   string[]
 > = {
-  voice: [
-    'radioSilent',
-    'lowBatteryTone',
-    'keyTone',
-    'smsPromptTone',
-    'groupCallTone',
-    'privateCallTone',
-    'callEndTone',
-    'talkPermitTone',
-  ],
-  keys: ['keyLockMode', 'autoLockDelay'],
+  voice: VOICE_MENU_ITEM_ORDER,
+  keys: KEYS_MENU_LAYOUT.map((entry) => entry.id),
   other: [
     'autoPowerOff',
     'txTimeout',
@@ -633,12 +657,16 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     );
     expect(cpsGroup?.groups?.map((subgroup) => subgroup.id)).toEqual([
       'cps-startup',
-      'cps-voice',
       'cps-keys',
       'cps-display',
       'cps-gps',
       'cps-aprs',
     ]);
+    expect(
+      settingsStruct()
+        .fields.filter((field) => field.ui?.subgroup === 'cps-voice')
+        .map((field) => field.id),
+    ).toEqual([]);
 
     const uiGroups = settingsUiGroups();
     expect(uiGroups.map((group) => group.id)).toEqual([...SETTINGS_UI_GROUP_IDS]);
@@ -688,18 +716,44 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     const cpsOnly = fields.filter((field) => field.ui?.description?.includes('CPS-only (no on-radio menu).'));
     expect(cpsOnly.map((field) => field.id).sort()).toEqual([...CPS_ONLY].sort());
 
-    expect(ON_RADIO_MENU.length + CPS_ONLY.length + KEY_FUNCTIONS_MENU_ONLY.length).toBe(73);
+    expect(ON_RADIO_MENU.length).toBe(ON_RADIO_MENU_FIELD_COUNT);
+    expect(CPS_ONLY.length).toBe(CPS_ONLY_FIELD_COUNT);
+    expect(ON_RADIO_MENU_FIELD_COUNT + CPS_ONLY_FIELD_COUNT).toBe(73);
     expect(fieldById.has('longPressTime')).toBe(false);
   });
 
-  it('points key lock fields at the Key Functions menu without a menu number', () => {
-    const fields = settingsStruct().fields;
-    for (const id of KEY_FUNCTIONS_MENU_ONLY) {
-      const ui = fields.find((field) => field.id === id)?.ui;
-      expect(ui?.menu, id).toBeUndefined();
-      expect(ui?.description, id).toContain('Radio menu: 6-1-2 Key Functions');
-      expect(ui?.description, id).not.toContain('CPS-only');
+  it('maps voice menu items 1–10 and Key Functions per on-radio hand check', () => {
+    const fieldById = new Map(
+      settingsStruct()
+        .fields.filter((field) => !field.reserved)
+        .map((field) => [field.id, field]),
+    );
+    const voice = settingsUiGroups().find((group) => group.id === 'voice')!;
+    expect(voice.fields.map((field) => field.fieldId)).toEqual(VOICE_MENU_ITEM_ORDER);
+    for (let index = 0; index < VOICE_MENU_ITEM_ORDER.length; index += 1) {
+      const id = VOICE_MENU_ITEM_ORDER[index]!;
+      const ui = fieldById.get(id)?.ui;
+      expect(ui?.menu?.number, id).toBe(index + 1);
+      expect(ui?.menu?.code, id).toBe('6-1-1 Voice Func');
     }
+    expect(fieldById.get('bootTone')?.ui?.label).toBe('StartUp Sound');
+    expect(fieldById.get('bootTone')?.ui?.description).toContain(BOOT_VOICE_VERIFY);
+    expect(fieldById.get('bootTone')?.ui?.description).not.toContain('CPS-only');
+    expect(fieldById.get('voicePrompt')?.ui?.description).toContain(BOOT_VOICE_VERIFY);
+    expect(fieldById.get('voicePrompt')?.ui?.description).not.toContain('CPS-only');
+
+    const keys = settingsUiGroups().find((group) => group.id === 'keys')!;
+    expect(keys.fields.map((field) => field.fieldId)).toEqual(KEYS_MENU_LAYOUT.map((entry) => entry.id));
+    for (const { id, label, number, code, order } of KEYS_MENU_LAYOUT) {
+      const ui = fieldById.get(id)?.ui;
+      expect(ui?.label, id).toBe(label);
+      expect(ui?.menu, id).toEqual({ number, code });
+      expect(ui?.order, id).toBe(order);
+      expect(ui?.subgroup, id).toBeUndefined();
+      expect(ui?.description ?? '', id).not.toContain('CPS-only');
+      expect(ui?.description ?? '', id).not.toContain('Radio menu: 6-1-2 Key Functions');
+    }
+    expect(fieldById.get('autoLockDelay')?.ui?.description).toContain('verify');
   });
 
   it('labels every MIT key-function code and decodes it at each key byte', () => {
