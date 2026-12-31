@@ -531,9 +531,15 @@
         {
           "id": "speedUnit",
           "type": "bits",
-          "width": 1,
+          "width": 2,
           "value": { "kind": "enum", "values": ["km/h", "mph"] },
-          "ui": { "group": "gps", "label": "Speed Unit", "widget": "select", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "ui": {
+            "group": "gps",
+            "label": "Speed Unit",
+            "widget": "select",
+            "writable": false,
+            "description": "CPS-only (no on-radio menu). Raw 0 = km/h and raw 1 = mph; raw 2–3 are unused in this map (decoder shows km/h). verify."
+          }
         },
         {
           "id": "gnssMode",
@@ -556,7 +562,6 @@
           "value": { "kind": "enum", "values": ["Metric", "Imperial"] },
           "ui": { "group": "gps", "label": "Distance Unit", "widget": "select", "writable": false, "description": "CPS-only (no on-radio menu)." }
         },
-        { "id": "_reserved040b1", "type": "bits", "width": 1, "reserved": true },
         {
           "id": "gnssEnabled",
           "type": "bits",
@@ -682,14 +687,14 @@
           "id": "dualWatch",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["Single Mode", "Single Wait", "Double Wait"] },
+          "value": { "kind": "enum", "values": ["Single Mode", "Double Wait", "Single Wait"] },
           "ui": {
             "group": "display",
             "subgroup": "bands",
             "label": "Dual Watch",
             "widget": "select",
             "writable": false,
-            "description": "Whether the radio watches one or both bands.",
+            "description": "Whether the radio watches one or both bands. Raw 1 = Double Wait and raw 2 = Single Wait (CHIRP/qdmr). verify.",
             "menu": { "number": 10, "code": "6-1-3 Display Func" }
           }
         },
@@ -718,7 +723,7 @@
             "label": "Band B Display",
             "widget": "select",
             "writable": false,
-            "description": "What Band B shows on screen.",
+            "description": "What Band B shows on screen. Which bit is band B vs A is verify on hardware.",
             "menu": { "number": 9, "code": "6-1-3 Display Func" }
           }
         },
@@ -733,7 +738,7 @@
             "label": "Band A Display",
             "widget": "select",
             "writable": false,
-            "description": "What Band A shows on screen.",
+            "description": "What Band A shows on screen. Which bit is band A vs B is verify on hardware.",
             "menu": { "number": 9, "code": "6-1-3 Display Func" }
           }
         },
@@ -1488,14 +1493,14 @@
           "id": "steMode",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["Off", "120°", "180°", "240°"] },
+          "value": { "kind": "enum", "values": ["Off", "120°", "180°", "55 Hz"] },
           "ui": {
             "group": "tx-dmr",
             "subgroup": "tx-audio",
             "label": "Squelch Tail Elimination",
             "widget": "select",
             "writable": false,
-            "description": "Analog squelch tail elimination angle.",
+            "description": "Squelch tail elimination: raw 0 = Off, 1 = 120°, 2 = 180°, 3 = 55 Hz (CHIRP/qdmr agree). verify.",
             "menu": { "number": 15, "code": "6-1-4 Other Func" }
           }
         },
@@ -1564,26 +1569,51 @@
           "id": "aprsFixedLat",
           "type": "u8",
           "value": { "kind": "ascii", "length": 9 },
-          "ui": { "group": "aprs", "label": "Fixed Beacon Latitude", "widget": "text", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "ui": {
+            "group": "aprs",
+            "label": "Fixed Beacon Latitude",
+            "widget": "text",
+            "writable": false,
+            "description": "MIT layout: nine-byte ASCII at 0x306–0x30E. CPS-only (no on-radio menu). verify."
+          }
         },
         {
           "id": "aprsFixedLatDir",
           "type": "u8",
-          "value": { "kind": "enum", "values": ["N", "S"] },
-          "ui": { "group": "aprs", "label": "Latitude Hemisphere", "widget": "select", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "value": { "kind": "ascii", "length": 1 },
+          "ui": {
+            "group": "aprs",
+            "label": "Latitude Hemisphere",
+            "widget": "text",
+            "writable": false,
+            "description": "MIT layout: one ASCII byte at 0x30F (N 0x4E, S 0x53). 0x00 unset (empty). CPS-only (no on-radio menu). verify."
+          }
         },
         {
           "id": "aprsFixedLon",
           "type": "u8",
-          "value": { "kind": "ascii", "length": 10 },
-          "ui": { "group": "aprs", "label": "Fixed Beacon Longitude", "widget": "text", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "value": { "kind": "ascii", "length": 9 },
+          "ui": {
+            "group": "aprs",
+            "label": "Fixed Beacon Longitude",
+            "widget": "text",
+            "writable": false,
+            "description": "MIT layout: nine-byte ASCII at 0x310–0x318. CPS-only (no on-radio menu). verify."
+          }
         },
         {
           "id": "aprsFixedLonDir",
           "type": "u8",
-          "value": { "kind": "enum", "values": ["E", "W"] },
-          "ui": { "group": "aprs", "label": "Longitude Hemisphere", "widget": "select", "writable": false, "description": "CPS-only (no on-radio menu)." }
-        }
+          "value": { "kind": "ascii", "length": 1 },
+          "ui": {
+            "group": "aprs",
+            "label": "Longitude Hemisphere",
+            "widget": "text",
+            "writable": false,
+            "description": "MIT layout: one ASCII byte at 0x319 (E 0x45, W 0x57). 0x00 unset (empty). CPS-only (no on-radio menu). verify."
+          }
+        },
+        { "id": "_reserved31a", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 6 } }
       ]
     }
   ],

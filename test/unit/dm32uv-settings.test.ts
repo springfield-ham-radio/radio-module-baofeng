@@ -188,12 +188,12 @@ const ENUM_LAYOUT: Array<[string, number, number, number, number, string]> = [
   ['zoneAColor', 0x403a, 0, 4, 8, 'Blue'],
   ['zoneBColor', 0x403b, 0, 4, 8, 'Blue'],
   ['positionFormat', 0x4040, 6, 1, 2, 'DMS'],
-  ['speedUnit', 0x4040, 5, 1, 2, 'mph'],
-  ['gnssMode', 0x4040, 3, 2, 3, 'GPS + BeiDou'],
-  ['distanceUnit', 0x4040, 2, 1, 2, 'Imperial'],
+  ['speedUnit', 0x4040, 4, 2, 2, 'mph'],
+  ['gnssMode', 0x4040, 2, 2, 3, 'GPS + BeiDou'],
+  ['distanceUnit', 0x4040, 1, 1, 2, 'Imperial'],
   ['timeZone', 0x4041, 0, 8, 26, 'UTC+13:00'],
   ['smsFormat', 0x4065, 1, 2, 3, 'D-SMS'],
-  ['dualWatch', 0x4080, 6, 2, 3, 'Double Wait'],
+  ['dualWatch', 0x4080, 6, 2, 3, 'Single Wait'],
   ['mainBand', 0x4080, 5, 1, 2, 'Band B'],
   ['displayModeB', 0x4080, 4, 1, 2, 'Frequency'],
   ['displayModeA', 0x4080, 3, 1, 2, 'Frequency'],
@@ -204,10 +204,19 @@ const ENUM_LAYOUT: Array<[string, number, number, number, number, string]> = [
   ['txTimeout', 0x40a0, 0, 8, 34, '495 s'],
   ['powerSave', 0x40a4, 4, 2, 4, '1:4'],
   ['tbstFrequency', 0x40a5, 4, 2, 4, '2100 Hz'],
-  ['steMode', 0x40a5, 0, 2, 4, '240°'],
+  ['steMode', 0x40a5, 0, 2, 4, '55 Hz'],
   ['aprsUploadBeacon', 0x4302, 0, 1, 2, 'Fixed Beacon'],
-  ['aprsFixedLatDir', 0x430f, 0, 8, 2, 'S'],
-  ['aprsFixedLonDir', 0x431a, 0, 8, 2, 'W'],
+];
+
+const DUAL_WATCH_LABELS = ['Single Mode', 'Double Wait', 'Single Wait'];
+const STE_MODE_LABELS = ['Off', '120°', '180°', '55 Hz'];
+const SPEED_UNIT_LABELS = ['km/h', 'mph'];
+
+/** [mask, fieldId] on logical byte 0x4040 (MSB-first bit declaration in the map). */
+const GPS_040_WALK: Array<[number, string]> = [
+  [1 << 0, 'gnssEnabled'],
+  [1 << 1, 'distanceUnit'],
+  [1 << 6, 'positionFormat'],
 ];
 
 const BOOLEAN_WALK: Array<[number, number, string]> = [
@@ -331,8 +340,8 @@ function buildSettingsImage(): Uint8Array {
   writeByte(image, SETTINGS_BASE + 0x302, 0x01);
   writeAscii(image, SETTINGS_BASE + 0x306, '00.000001', 9);
   writeByte(image, SETTINGS_BASE + 0x30f, 0x4e);
-  writeAscii(image, SETTINGS_BASE + 0x310, '000.000002', 10);
-  writeByte(image, SETTINGS_BASE + 0x31a, 0x45);
+  writeAscii(image, SETTINGS_BASE + 0x310, '000.00002', 9);
+  writeByte(image, SETTINGS_BASE + 0x319, 0x45);
 
   return image;
 }
@@ -369,7 +378,7 @@ function expectedFromFixture(): Record<string, unknown> {
     zoneBColor: 'Black',
     gnssEnabled: false,
     distanceUnit: 'Metric',
-    gnssMode: 'BeiDou',
+    gnssMode: 'GPS + BeiDou',
     speedUnit: 'km/h',
     positionFormat: 'DMS',
     timeZone: 'UTC+05:00',
@@ -377,7 +386,7 @@ function expectedFromFixture(): Record<string, unknown> {
     privateCallMatch: true,
     groupCallMatch: true,
     smsFormat: 'M-SMS',
-    dualWatch: 'Double Wait',
+    dualWatch: 'Single Wait',
     mainBand: 'Band B',
     displayModeB: 'Frequency',
     displayModeA: 'Frequency',
@@ -403,7 +412,7 @@ function expectedFromFixture(): Record<string, unknown> {
     disableLeds: false,
     weatherAlarm: true,
     powerSave: '1:1',
-    steMode: '240°',
+    steMode: '55 Hz',
     tbstFrequency: '1750 Hz',
     analogMicGain: 4,
     digitalMicGain: 2,
@@ -411,7 +420,7 @@ function expectedFromFixture(): Record<string, unknown> {
     aprsUploadBeacon: 'Fixed Beacon',
     aprsFixedLat: '00.000001',
     aprsFixedLatDir: 'N',
-    aprsFixedLon: '000.000002',
+    aprsFixedLon: '000.00002',
     aprsFixedLonDir: 'E',
   };
 }
@@ -477,6 +486,76 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
         const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
         expect(decoded[fieldId], `${fieldId} code ${code}`).toBe(label);
       }
+    }
+  });
+
+  it('walks GPS flags and enums on byte 0x040', () => {
+    for (const [mask, fieldId] of GPS_040_WALK) {
+      const image = blankSettingsImage(0x00);
+      writeByte(image, 0x4040, mask);
+      const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
+      if (fieldId === 'distanceUnit') {
+        expect(decoded.distanceUnit).toBe('Imperial');
+        expect(decoded.gnssEnabled).toBe(false);
+      } else if (fieldId === 'positionFormat') {
+        expect(decoded.positionFormat).toBe('DMS');
+      } else {
+        expect(decoded[fieldId]).toBe(true);
+      }
+    }
+
+    const gnssModes = ['GPS', 'BeiDou', 'GPS + BeiDou'] as const;
+    for (let raw = 0; raw < gnssModes.length; raw += 1) {
+      const image = blankSettingsImage(0x00);
+      writeByte(image, 0x4040, raw << 2);
+      const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
+      expect(decoded.gnssMode).toBe(gnssModes[raw]);
+    }
+
+    for (let raw = 0; raw < SPEED_UNIT_LABELS.length; raw += 1) {
+      const image = blankSettingsImage(0x00);
+      writeByte(image, 0x4040, raw << 4);
+      const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
+      expect(decoded.speedUnit).toBe(SPEED_UNIT_LABELS[raw]);
+    }
+    const speedFallback = blankSettingsImage(0x00);
+    writeByte(speedFallback, 0x4040, 3 << 4);
+    expect(
+      (decodeMemoryMap(memoryMap, speedFallback, memoryConfig).radioSettings as Record<string, unknown>).speedUnit,
+    ).toBe('km/h');
+  });
+
+  it('decodes every dualWatch, steMode, and APRS direction raw', () => {
+    for (let raw = 0; raw < DUAL_WATCH_LABELS.length; raw += 1) {
+      const image = blankSettingsImage(0x00);
+      writeByte(image, 0x4080, raw << 6);
+      const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
+      expect(decoded.dualWatch).toBe(DUAL_WATCH_LABELS[raw]);
+    }
+    for (let raw = 0; raw < STE_MODE_LABELS.length; raw += 1) {
+      const image = blankSettingsImage(0x00);
+      writeByte(image, 0x40a5, raw);
+      const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
+      expect(decoded.steMode).toBe(STE_MODE_LABELS[raw]);
+    }
+    const unset = decodeMemoryMap(memoryMap, blankSettingsImage(0x00), memoryConfig).radioSettings as Record<
+      string,
+      unknown
+    >;
+    expect(unset.aprsFixedLatDir).toBe('');
+    expect(unset.aprsFixedLonDir).toBe('');
+    for (const [logical, byte, letter] of [
+      [0x430f, 0x4e, 'N'],
+      [0x430f, 0x53, 'S'],
+      [0x4319, 0x45, 'E'],
+      [0x4319, 0x57, 'W'],
+    ] as const) {
+      const image = blankSettingsImage(0x00);
+      writeByte(image, logical, byte);
+      const field = logical === 0x430f ? 'aprsFixedLatDir' : 'aprsFixedLonDir';
+      expect((decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>)[field]).toBe(
+        letter,
+      );
     }
   });
 
