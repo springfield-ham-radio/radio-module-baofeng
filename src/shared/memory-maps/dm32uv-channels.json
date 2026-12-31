@@ -532,13 +532,13 @@
           "id": "speedUnit",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["km/h", "mph"] },
+          "value": { "kind": "enum", "values": ["km/h", "mph", "knots"] },
           "ui": {
             "group": "gps",
             "label": "Speed Unit",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu). Raw 0 = km/h and raw 1 = mph; raw 2–3 are unused in this map (decoder shows km/h). verify."
+            "description": "CPS-only (no on-radio menu). Raw 0 = km/h, 1 = mph, 2 = knots; raw 3 unused (decoder shows km/h). verify."
           }
         },
         {

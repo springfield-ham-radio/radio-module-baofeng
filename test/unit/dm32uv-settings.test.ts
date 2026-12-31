@@ -188,7 +188,7 @@ const ENUM_LAYOUT: Array<[string, number, number, number, number, string]> = [
   ['zoneAColor', 0x403a, 0, 4, 8, 'Blue'],
   ['zoneBColor', 0x403b, 0, 4, 8, 'Blue'],
   ['positionFormat', 0x4040, 6, 1, 2, 'DMS'],
-  ['speedUnit', 0x4040, 4, 2, 2, 'mph'],
+  ['speedUnit', 0x4040, 4, 2, 3, 'knots'],
   ['gnssMode', 0x4040, 2, 2, 3, 'GPS + BeiDou'],
   ['distanceUnit', 0x4040, 1, 1, 2, 'Imperial'],
   ['timeZone', 0x4041, 0, 8, 26, 'UTC+13:00'],
@@ -210,7 +210,7 @@ const ENUM_LAYOUT: Array<[string, number, number, number, number, string]> = [
 
 const DUAL_WATCH_LABELS = ['Single Mode', 'Double Wait', 'Single Wait'];
 const STE_MODE_LABELS = ['Off', '120°', '180°', '55 Hz'];
-const SPEED_UNIT_LABELS = ['km/h', 'mph'];
+const SPEED_UNIT_LABELS = ['km/h', 'mph', 'knots'];
 
 /** [mask, fieldId] on logical byte 0x4040 (MSB-first bit declaration in the map). */
 const GPS_040_WALK: Array<[number, string]> = [
