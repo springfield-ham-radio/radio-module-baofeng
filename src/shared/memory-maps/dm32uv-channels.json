@@ -1,37 +1,73 @@
 {
   "version": "1.0.0",
   "description": "Baofeng DM-32UV memory channels, zones, and general radio settings. Decode only.",
-  "pageTable": { "segment": "mainConfig", "pageSize": 4096, "tagOffset": 4095 },
+  "pageTable": {
+    "segment": "mainConfig",
+    "pageSize": 4096,
+    "tagOffset": 4095
+  },
   "groups": [
-    { "id": "power", "label": "Power & Startup" },
-    { "id": "audio", "label": "Tones & Alerts" },
     {
-      "id": "display",
-      "label": "Display",
-      "groups": [
-        { "id": "backlight", "label": "Backlight & Screen" },
-        { "id": "colors", "label": "Colors" },
-        { "id": "bands", "label": "Bands" }
-      ]
+      "id": "voice",
+      "label": "6-1-1 Voice Func"
     },
-    { "id": "gps", "label": "GPS / GNSS" },
     {
       "id": "keys",
-      "label": "Keys & Lock",
+      "label": "6-1-2 Key Functions"
+    },
+    {
+      "id": "display",
+      "label": "6-1-3 Display Func",
       "groups": [
-        { "id": "lock", "label": "Lock" },
-        { "id": "programmable", "label": "Programmable Keys" }
+        {
+          "id": "time-set",
+          "label": "Time Set"
+        }
       ]
     },
     {
-      "id": "tx-dmr",
-      "label": "TX, Audio & DMR",
-      "groups": [
-        { "id": "tx-audio", "label": "TX & Audio" },
-        { "id": "dmr", "label": "DMR" }
-      ]
+      "id": "other",
+      "label": "6-1-4 Other Func"
     },
-    { "id": "aprs", "label": "APRS" }
+    {
+      "id": "gps",
+      "label": "9 GPS"
+    },
+    {
+      "id": "aprs",
+      "label": "10 APRS"
+    },
+    {
+      "id": "cps",
+      "label": "Programming software only",
+      "description": "Set with the programming software; the radio has no menu for these.",
+      "groups": [
+        {
+          "id": "cps-startup",
+          "label": "Startup"
+        },
+        {
+          "id": "cps-voice",
+          "label": "Tones"
+        },
+        {
+          "id": "cps-keys",
+          "label": "Keys"
+        },
+        {
+          "id": "cps-display",
+          "label": "Display"
+        },
+        {
+          "id": "cps-gps",
+          "label": "GPS"
+        },
+        {
+          "id": "cps-aprs",
+          "label": "APRS fixed beacon"
+        }
+      ]
+    }
   ],
   "structs": [
     {
@@ -39,27 +75,74 @@
       "seek": "0x12010",
       "count": 4000,
       "stride": 48,
-      "firstGroup": { "size": 84, "pad": 48 },
+      "firstGroup": {
+        "size": 84,
+        "pad": 48
+      },
       "groupSize": 85,
       "groupPad": 16,
       "countFrom": "0x12000",
-      "emptyWhen": { "offset": 19, "equals": [0, 255] },
+      "emptyWhen": {
+        "offset": 19,
+        "equals": [
+          0,
+          255
+        ]
+      },
       "fields": [
-        { "id": "name", "type": "u8", "value": { "kind": "ascii", "length": 16 } },
-        { "id": "rxFreq", "type": "u8", "value": { "kind": "lbcd", "length": 4, "scale": 10 } },
-        { "id": "txFreq", "type": "u8", "value": { "kind": "lbcd", "length": 4, "scale": 10 } },
+        {
+          "id": "name",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 16
+          }
+        },
+        {
+          "id": "rxFreq",
+          "type": "u8",
+          "value": {
+            "kind": "lbcd",
+            "length": 4,
+            "scale": 10
+          }
+        },
+        {
+          "id": "txFreq",
+          "type": "u8",
+          "value": {
+            "kind": "lbcd",
+            "length": 4,
+            "scale": 10
+          }
+        },
         {
           "id": "channelMode",
           "type": "bits",
           "width": 4,
-          "value": { "kind": "enum", "values": ["Analog", "Digital", "Fixed Analog", "Fixed Digital"] },
-          "ui": { "group": "channel", "label": "Mode", "widget": "select", "writable": false }
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Analog",
+              "Digital",
+              "Fixed Analog",
+              "Fixed Digital"
+            ]
+          },
+          "ui": {
+            "group": "channel",
+            "label": "Mode",
+            "widget": "select",
+            "writable": false
+          }
         },
         {
           "id": "txForbid",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
             "group": "channel",
             "label": "TX Inhibit",
@@ -72,7 +155,14 @@
           "id": "powerLevel",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["Low", "Medium", "High"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Low",
+              "Medium",
+              "High"
+            ]
+          },
           "ui": {
             "group": "channel",
             "label": "Power",
@@ -81,12 +171,23 @@
             "description": "Transmit power for this channel."
           }
         },
-        { "id": "_reserved18", "type": "bits", "width": 1, "reserved": true },
+        {
+          "id": "_reserved18",
+          "type": "bits",
+          "width": 1,
+          "reserved": true
+        },
         {
           "id": "bandwidth",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["12.5 kHz", "25 kHz"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "12.5 kHz",
+              "25 kHz"
+            ]
+          },
           "ui": {
             "group": "channel",
             "label": "Bandwidth",
@@ -95,14 +196,38 @@
             "description": "Analog channel bandwidth."
           }
         },
-        { "id": "_reserved19", "type": "bits", "width": 7, "reserved": true },
-        { "id": "_reserved1a", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 3 } },
-        { "id": "_reserved1d", "type": "bits", "width": 3, "reserved": true },
+        {
+          "id": "_reserved19",
+          "type": "bits",
+          "width": 7,
+          "reserved": true
+        },
+        {
+          "id": "_reserved1a",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 3
+          }
+        },
+        {
+          "id": "_reserved1d",
+          "type": "bits",
+          "width": 3,
+          "reserved": true
+        },
         {
           "id": "timeslot",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["TS1", "TS2"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "TS1",
+              "TS2"
+            ]
+          },
           "ui": {
             "group": "channel",
             "label": "Timeslot",
@@ -115,7 +240,11 @@
           "id": "colorCode",
           "type": "bits",
           "width": 4,
-          "value": { "kind": "integer", "min": 0, "max": 15 },
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 15
+          },
           "ui": {
             "group": "channel",
             "label": "Color Code",
@@ -124,10 +253,38 @@
             "description": "DMR channels only. Must match the repeater's color code."
           }
         },
-        { "id": "_reserved1e", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 3 } },
-        { "id": "rxTone", "type": "u16", "value": { "kind": "bcd-tone" } },
-        { "id": "txTone", "type": "u16", "value": { "kind": "bcd-tone" } },
-        { "id": "_reserved25", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 11 } }
+        {
+          "id": "_reserved1e",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 3
+          }
+        },
+        {
+          "id": "rxTone",
+          "type": "u16",
+          "value": {
+            "kind": "bcd-tone"
+          }
+        },
+        {
+          "id": "txTone",
+          "type": "u16",
+          "value": {
+            "kind": "bcd-tone"
+          }
+        },
+        {
+          "id": "_reserved25",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 11
+          }
+        }
       ]
     },
     {
@@ -135,445 +292,903 @@
       "seek": "0x5C010",
       "count": 250,
       "stride": 145,
-      "firstGroup": { "size": 28, "pad": 20 },
+      "firstGroup": {
+        "size": 28,
+        "pad": 20
+      },
       "groupSize": 28,
       "groupPad": 36,
-      "countFrom": { "seek": "0x5C000", "type": "u8" },
-      "emptyWhen": { "offset": 0, "equals": [0, 255] },
+      "countFrom": {
+        "seek": "0x5C000",
+        "type": "u8"
+      },
+      "emptyWhen": {
+        "offset": 0,
+        "equals": [
+          0,
+          255
+        ]
+      },
       "fields": [
-        { "id": "name", "type": "u8", "value": { "kind": "ascii", "length": 11 } },
-        { "id": "_pad", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 5 } },
-        { "id": "memberCount", "type": "u8", "value": { "kind": "integer" } },
-        { "id": "members", "type": "u16", "count": 64, "value": { "kind": "integer" } }
+        {
+          "id": "name",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 11
+          }
+        },
+        {
+          "id": "_pad",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 5
+          }
+        },
+        {
+          "id": "memberCount",
+          "type": "u8",
+          "value": {
+            "kind": "integer"
+          }
+        },
+        {
+          "id": "members",
+          "type": "u16",
+          "count": 64,
+          "value": {
+            "kind": "integer"
+          }
+        }
       ]
     },
     {
       "id": "radioSettings",
       "seek": "0x4000",
-      "ui": { "label": "Radio Settings", "group": "radio" },
+      "ui": {
+        "label": "Radio Settings",
+        "group": "radio"
+      },
       "fields": [
         {
           "id": "powerOnDisplay",
           "type": "u8",
-          "value": { "kind": "enum", "values": ["Picture", "Character String", "Battery Voltage"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Picture",
+              "Character String",
+              "Battery Voltage"
+            ]
+          },
           "ui": {
-            "group": "power",
+            "group": "display",
             "label": "Power-On Display",
             "widget": "select",
             "writable": false,
             "description": "What the radio shows when it powers on.",
-            "menu": { "number": 3, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 3,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 30
           }
         },
         {
           "id": "powerOnLine1",
           "type": "u8",
-          "value": { "kind": "ascii", "length": 14 },
-          "ui": { "group": "power", "label": "Startup Line 1", "widget": "text", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "value": {
+            "kind": "ascii",
+            "length": 14
+          },
+          "ui": {
+            "group": "cps",
+            "label": "Startup Line 1",
+            "widget": "text",
+            "writable": false,
+            "description": "CPS-only (no on-radio menu).",
+            "order": 10,
+            "subgroup": "cps-startup"
+          }
         },
         {
           "id": "powerOnLine2",
           "type": "u8",
-          "value": { "kind": "ascii", "length": 14 },
-          "ui": { "group": "power", "label": "Startup Line 2", "widget": "text", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "value": {
+            "kind": "ascii",
+            "length": 14
+          },
+          "ui": {
+            "group": "cps",
+            "label": "Startup Line 2",
+            "widget": "text",
+            "writable": false,
+            "description": "CPS-only (no on-radio menu).",
+            "order": 20,
+            "subgroup": "cps-startup"
+          }
         },
-        { "id": "_reserved01d", "type": "bits", "width": 7, "reserved": true },
+        {
+          "id": "_reserved01d",
+          "type": "bits",
+          "width": 7,
+          "reserved": true
+        },
         {
           "id": "allowMcuReset",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
-          "ui": { "group": "power", "label": "Allow MCU Reset", "widget": "switch", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "cps",
+            "label": "Allow MCU Reset",
+            "widget": "switch",
+            "writable": false,
+            "description": "CPS-only (no on-radio menu).",
+            "order": 30,
+            "subgroup": "cps-startup"
+          }
         },
         {
           "id": "autoPowerOff",
           "type": "u8",
-          "value": { "kind": "enum", "values": ["Off", "30 min", "60 min", "120 min", "240 min", "480 min"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "30 min",
+              "60 min",
+              "120 min",
+              "240 min",
+              "480 min"
+            ]
+          },
           "ui": {
-            "group": "power",
+            "group": "other",
             "label": "Auto Power Off",
             "widget": "select",
             "writable": false,
             "description": "Turns the radio off automatically after the selected idle time.",
-            "menu": { "number": 1, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 1,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 10
           }
         },
-        { "id": "_reserved01f", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 1 } },
+        {
+          "id": "_reserved01f",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 1
+          }
+        },
         {
           "id": "radioSilent",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "audio",
+            "group": "voice",
             "label": "Radio Silent (Mute)",
             "widget": "switch",
             "writable": false,
             "description": "Mutes voice and alert audio.",
-            "menu": { "number": 1, "code": "6-1-1 Voice Func" }
+            "menu": {
+              "number": 1,
+              "code": "6-1-1 Voice Func"
+            },
+            "order": 10
           }
         },
         {
           "id": "keyTone",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "audio",
+            "group": "voice",
             "label": "Key Tone",
             "widget": "switch",
             "writable": false,
             "description": "Beeps on keypad presses.",
-            "menu": { "number": 3, "code": "6-1-1 Voice Func" }
+            "menu": {
+              "number": 3,
+              "code": "6-1-1 Voice Func"
+            },
+            "order": 30
           }
         },
         {
           "id": "smsPromptTone",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "audio",
+            "group": "voice",
             "label": "SMS Prompt Tone",
             "widget": "switch",
             "writable": false,
             "description": "Plays a tone for SMS events.",
-            "menu": { "number": 4, "code": "6-1-1 Voice Func" }
+            "menu": {
+              "number": 4,
+              "code": "6-1-1 Voice Func"
+            },
+            "order": 40
           }
         },
         {
           "id": "groupCallTone",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "audio",
+            "group": "voice",
             "label": "Group Call Tone",
             "widget": "switch",
             "writable": false,
             "description": "Tone when a group call ends.",
-            "menu": { "number": 5, "code": "6-1-1 Voice Func" }
+            "menu": {
+              "number": 5,
+              "code": "6-1-1 Voice Func"
+            },
+            "order": 50
           }
         },
         {
           "id": "privateCallTone",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "audio",
+            "group": "voice",
             "label": "Private Call Tone",
             "widget": "switch",
             "writable": false,
             "description": "Tone when a private call ends.",
-            "menu": { "number": 6, "code": "6-1-1 Voice Func" }
+            "menu": {
+              "number": 6,
+              "code": "6-1-1 Voice Func"
+            },
+            "order": 60
           }
         },
         {
           "id": "callEndTone",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "audio",
+            "group": "voice",
             "label": "Call End Tone",
             "widget": "switch",
             "writable": false,
             "description": "Tone when any call ends.",
-            "menu": { "number": 7, "code": "6-1-1 Voice Func" }
+            "menu": {
+              "number": 7,
+              "code": "6-1-1 Voice Func"
+            },
+            "order": 70
           }
         },
         {
           "id": "talkPermitTone",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "audio",
+            "group": "voice",
             "label": "Talk Permit Tone",
             "widget": "switch",
             "writable": false,
             "description": "Tone when the repeater grants transmit.",
-            "menu": { "number": 8, "code": "6-1-1 Voice Func" }
+            "menu": {
+              "number": 8,
+              "code": "6-1-1 Voice Func"
+            },
+            "order": 80
           }
         },
         {
           "id": "bootTone",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
-          "ui": { "group": "audio", "label": "Boot Tone", "widget": "switch", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "cps",
+            "label": "Boot Tone",
+            "widget": "switch",
+            "writable": false,
+            "description": "CPS-only (no on-radio menu).",
+            "order": 10,
+            "subgroup": "cps-voice"
+          }
         },
         {
           "id": "voicePrompt",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
-          "ui": { "group": "audio", "label": "Voice Prompt", "widget": "switch", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "cps",
+            "label": "Voice Prompt",
+            "widget": "switch",
+            "writable": false,
+            "description": "CPS-only (no on-radio menu).",
+            "order": 20,
+            "subgroup": "cps-voice"
+          }
         },
         {
           "id": "lowBatteryTone",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "audio",
+            "group": "voice",
             "label": "Low Battery Alert",
             "widget": "switch",
             "writable": false,
             "description": "Warns when battery is low.",
-            "menu": { "number": 2, "code": "6-1-1 Voice Func" }
+            "menu": {
+              "number": 2,
+              "code": "6-1-1 Voice Func"
+            },
+            "order": 20
           }
         },
-        { "id": "_reserved021", "type": "bits", "width": 6, "reserved": true },
-        { "id": "_reserved022", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 14 } },
+        {
+          "id": "_reserved021",
+          "type": "bits",
+          "width": 6,
+          "reserved": true
+        },
+        {
+          "id": "_reserved022",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 14
+          }
+        },
         {
           "id": "backlightBrightness",
           "type": "u8",
-          "value": { "kind": "integer", "min": 0, "max": 5 },
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 5
+          },
           "ui": {
             "group": "display",
-            "subgroup": "backlight",
             "label": "Backlight Brightness",
             "widget": "integer",
             "writable": false,
             "storageOffset": 1,
             "description": "Backlight level shown on the radio as 1–6.",
-            "menu": { "number": 1, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 1,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 10
           }
         },
         {
           "id": "backlightDuration",
           "type": "u8",
-          "value": { "kind": "enum", "values": ["Always On", "5 s", "10 s", "15 s", "20 s", "25 s", "30 s", "1 min", "2 min", "3 min", "4 min", "5 min"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Always On",
+              "5 s",
+              "10 s",
+              "15 s",
+              "20 s",
+              "25 s",
+              "30 s",
+              "1 min",
+              "2 min",
+              "3 min",
+              "4 min",
+              "5 min"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "backlight",
             "label": "Backlight Duration",
             "widget": "select",
             "writable": false,
             "description": "How long the backlight stays on after activity.",
-            "menu": { "number": 2, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 2,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 20
           }
         },
         {
           "id": "menuExitTime",
           "type": "u8",
-          "value": { "kind": "enum", "values": ["Off", "5 s", "10 s", "15 s", "20 s", "25 s", "30 s", "35 s", "40 s", "45 s", "50 s", "55 s", "60 s"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "5 s",
+              "10 s",
+              "15 s",
+              "20 s",
+              "25 s",
+              "30 s",
+              "35 s",
+              "40 s",
+              "45 s",
+              "50 s",
+              "55 s",
+              "60 s"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "backlight",
             "label": "Menu Exit Time",
             "widget": "select",
             "writable": false,
             "description": "How long the menu stays open with no keypress before it closes.",
-            "menu": { "number": 14, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 14,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 140
           }
         },
-        { "id": "_reserved033b7", "type": "bits", "width": 3, "reserved": true },
+        {
+          "id": "_reserved033b7",
+          "type": "bits",
+          "width": 3,
+          "reserved": true
+        },
         {
           "id": "showVolumeChange",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "display",
-            "subgroup": "backlight",
+            "group": "cps",
+            "subgroup": "cps-display",
             "label": "Volume Change Prompt",
             "widget": "switch",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 10
           }
         },
         {
           "id": "dateFormat",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["YYYY/MM/DD", "DD/MM/YYYY"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "YYYY/MM/DD",
+              "DD/MM/YYYY"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "backlight",
+            "subgroup": "time-set",
             "label": "Date Format",
             "widget": "select",
             "writable": false,
             "description": "Order of year, month, and day on the standby clock.",
-            "menu": { "number": 15, "code": "6-1-3 Display Func → Time Set" }
+            "menu": {
+              "number": 15,
+              "code": "6-1-3 Display Func → Time Set"
+            },
+            "order": 151
           }
         },
-        { "id": "_reserved033b2", "type": "bits", "width": 2, "reserved": true },
+        {
+          "id": "_reserved033b2",
+          "type": "bits",
+          "width": 2,
+          "reserved": true
+        },
         {
           "id": "showClock",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
             "group": "display",
-            "subgroup": "backlight",
+            "subgroup": "time-set",
             "label": "Standby Clock",
             "widget": "switch",
             "writable": false,
             "description": "Shows date and time on the idle screen.",
-            "menu": { "number": 15, "code": "6-1-3 Display Func → Time Set" }
+            "menu": {
+              "number": 15,
+              "code": "6-1-3 Display Func → Time Set"
+            },
+            "order": 150
           }
         },
-        { "id": "_reservedcallFontColorHi", "type": "bits", "width": 4, "reserved": true },
+        {
+          "id": "_reservedcallFontColorHi",
+          "type": "bits",
+          "width": 4,
+          "reserved": true
+        },
         {
           "id": "callFontColor",
           "type": "bits",
           "width": 4,
-          "value": { "kind": "enum", "values": ["White", "Black", "Orange", "Red", "Yellow", "Green", "Cyan", "Blue"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "White",
+              "Black",
+              "Orange",
+              "Red",
+              "Yellow",
+              "Green",
+              "Cyan",
+              "Blue"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "colors",
             "label": "Active / Call Font Color",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
-            "menu": { "number": 4, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 4,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 40
           }
         },
-        { "id": "_reservedstandbyFontColorHi", "type": "bits", "width": 4, "reserved": true },
+        {
+          "id": "_reservedstandbyFontColorHi",
+          "type": "bits",
+          "width": 4,
+          "reserved": true
+        },
         {
           "id": "standbyFontColor",
           "type": "bits",
           "width": 4,
-          "value": { "kind": "enum", "values": ["White", "Black", "Orange", "Red", "Yellow", "Green", "Cyan", "Blue"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "White",
+              "Black",
+              "Orange",
+              "Red",
+              "Yellow",
+              "Green",
+              "Cyan",
+              "Blue"
+            ]
+          },
           "ui": {
-            "group": "display",
-            "subgroup": "colors",
+            "group": "cps",
+            "subgroup": "cps-display",
             "label": "Standby Font Color",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 20
           }
         },
-        { "id": "_reserved036", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 2 } },
-        { "id": "_reservedchannelAColorHi", "type": "bits", "width": 4, "reserved": true },
+        {
+          "id": "_reserved036",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 2
+          }
+        },
+        {
+          "id": "_reservedchannelAColorHi",
+          "type": "bits",
+          "width": 4,
+          "reserved": true
+        },
         {
           "id": "channelAColor",
           "type": "bits",
           "width": 4,
-          "value": { "kind": "enum", "values": ["White", "Black", "Orange", "Red", "Yellow", "Green", "Cyan", "Blue"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "White",
+              "Black",
+              "Orange",
+              "Red",
+              "Yellow",
+              "Green",
+              "Cyan",
+              "Blue"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "colors",
             "label": "Channel A Color",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
-            "menu": { "number": 5, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 5,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 50
           }
         },
-        { "id": "_reservedchannelBColorHi", "type": "bits", "width": 4, "reserved": true },
+        {
+          "id": "_reservedchannelBColorHi",
+          "type": "bits",
+          "width": 4,
+          "reserved": true
+        },
         {
           "id": "channelBColor",
           "type": "bits",
           "width": 4,
-          "value": { "kind": "enum", "values": ["White", "Black", "Orange", "Red", "Yellow", "Green", "Cyan", "Blue"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "White",
+              "Black",
+              "Orange",
+              "Red",
+              "Yellow",
+              "Green",
+              "Cyan",
+              "Blue"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "colors",
             "label": "Channel B Color",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
-            "menu": { "number": 6, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 6,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 60
           }
         },
-        { "id": "_reservedzoneAColorHi", "type": "bits", "width": 4, "reserved": true },
+        {
+          "id": "_reservedzoneAColorHi",
+          "type": "bits",
+          "width": 4,
+          "reserved": true
+        },
         {
           "id": "zoneAColor",
           "type": "bits",
           "width": 4,
-          "value": { "kind": "enum", "values": ["White", "Black", "Orange", "Red", "Yellow", "Green", "Cyan", "Blue"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "White",
+              "Black",
+              "Orange",
+              "Red",
+              "Yellow",
+              "Green",
+              "Cyan",
+              "Blue"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "colors",
             "label": "Zone A Color",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
-            "menu": { "number": 7, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 7,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 70
           }
         },
-        { "id": "_reservedzoneBColorHi", "type": "bits", "width": 4, "reserved": true },
+        {
+          "id": "_reservedzoneBColorHi",
+          "type": "bits",
+          "width": 4,
+          "reserved": true
+        },
         {
           "id": "zoneBColor",
           "type": "bits",
           "width": 4,
-          "value": { "kind": "enum", "values": ["White", "Black", "Orange", "Red", "Yellow", "Green", "Cyan", "Blue"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "White",
+              "Black",
+              "Orange",
+              "Red",
+              "Yellow",
+              "Green",
+              "Cyan",
+              "Blue"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "colors",
             "label": "Zone B Color",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
-            "menu": { "number": 8, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 8,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 80
           }
         },
-        { "id": "_reserved03c", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 4 } },
-        { "id": "_reserved040b7", "type": "bits", "width": 1, "reserved": true },
+        {
+          "id": "_reserved03c",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 4
+          }
+        },
+        {
+          "id": "_reserved040b7",
+          "type": "bits",
+          "width": 1,
+          "reserved": true
+        },
         {
           "id": "positionFormat",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["DDD", "DMS"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "DDD",
+              "DMS"
+            ]
+          },
           "ui": {
             "group": "gps",
             "label": "Position Format",
             "widget": "select",
             "writable": false,
             "description": "How latitude and longitude are shown.",
-            "menu": { "number": 4, "code": "9 GPS" }
+            "menu": {
+              "number": 4,
+              "code": "9 GPS"
+            },
+            "order": 40
           }
         },
         {
           "id": "speedUnit",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["km/h", "mph", "knots"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "km/h",
+              "mph",
+              "knots"
+            ]
+          },
           "ui": {
-            "group": "gps",
+            "group": "cps",
             "label": "Speed Unit",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu). Raw 0 = km/h, 1 = mph, 2 = knots; raw 3 unused (decoder shows km/h). verify."
+            "description": "CPS-only (no on-radio menu). Raw 0 = km/h, 1 = mph, 2 = knots; raw 3 unused (decoder shows km/h). verify.",
+            "order": 20,
+            "subgroup": "cps-gps"
           }
         },
         {
           "id": "gnssMode",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["GPS", "BeiDou", "GPS + BeiDou"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "GPS",
+              "BeiDou",
+              "GPS + BeiDou"
+            ]
+          },
           "ui": {
             "group": "gps",
             "label": "GNSS Mode",
             "widget": "select",
             "writable": false,
             "description": "Which satellite systems to use.",
-            "menu": { "number": 5, "code": "9 GPS" }
+            "menu": {
+              "number": 5,
+              "code": "9 GPS"
+            },
+            "order": 50
           }
         },
         {
           "id": "distanceUnit",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["Metric", "Imperial"] },
-          "ui": { "group": "gps", "label": "Distance Unit", "widget": "select", "writable": false, "description": "CPS-only (no on-radio menu)." }
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Metric",
+              "Imperial"
+            ]
+          },
+          "ui": {
+            "group": "cps",
+            "label": "Distance Unit",
+            "widget": "select",
+            "writable": false,
+            "description": "CPS-only (no on-radio menu).",
+            "order": 10,
+            "subgroup": "cps-gps"
+          }
         },
         {
           "id": "gnssEnabled",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
             "group": "gps",
             "label": "GNSS On/Off",
             "widget": "switch",
             "writable": false,
             "description": "Turns the internal GNSS receiver on or off.",
-            "menu": { "number": 1, "code": "9 GPS" }
+            "menu": {
+              "number": 1,
+              "code": "9 GPS"
+            },
+            "order": 10
           }
         },
         {
@@ -616,232 +1231,386 @@
             "widget": "select",
             "writable": false,
             "description": "Offset from UTC used for the clock.",
-            "menu": { "number": 3, "code": "9 GPS" }
+            "menu": {
+              "number": 3,
+              "code": "9 GPS"
+            },
+            "order": 30
           }
         },
         {
           "id": "gpsReportInterval",
           "type": "u8",
-          "value": { "kind": "integer", "min": 5, "max": 255 },
+          "value": {
+            "kind": "integer",
+            "min": 5,
+            "max": 255
+          },
           "ui": {
-            "group": "gps",
+            "group": "cps",
             "label": "GPS Report Interval",
             "widget": "integer",
             "writable": false,
             "unit": "s",
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 30,
+            "subgroup": "cps-gps"
           }
         },
-        { "id": "_reserved043", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 29 } },
-        { "id": "_reserved060", "type": "bits", "width": 6, "reserved": true },
+        {
+          "id": "_reserved043",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 29
+          }
+        },
+        {
+          "id": "_reserved060",
+          "type": "bits",
+          "width": 6,
+          "reserved": true
+        },
         {
           "id": "groupCallMatch",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "dmr",
+            "group": "other",
             "label": "Group Call Match",
             "widget": "switch",
             "writable": false,
             "description": "Only accept group calls that match the current contact.",
-            "menu": { "number": 19, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 19,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 190
           }
         },
         {
           "id": "privateCallMatch",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "dmr",
+            "group": "other",
             "label": "Private Call Match",
             "widget": "switch",
             "writable": false,
             "description": "Only accept private calls that match the current contact.",
-            "menu": { "number": 18, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 18,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 180
           }
         },
-        { "id": "_reserved061", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 4 } },
-        { "id": "_reserved065b7", "type": "bits", "width": 5, "reserved": true },
+        {
+          "id": "_reserved061",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 4
+          }
+        },
+        {
+          "id": "_reserved065b7",
+          "type": "bits",
+          "width": 5,
+          "reserved": true
+        },
         {
           "id": "smsFormat",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["H-SMS", "M-SMS", "D-SMS"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "H-SMS",
+              "M-SMS",
+              "D-SMS"
+            ]
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "dmr",
+            "group": "other",
             "label": "SMS Format",
             "widget": "select",
             "writable": false,
             "description": "Digital SMS encoding format.",
-            "menu": { "number": 17, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 17,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 170
           }
         },
-        { "id": "_reserved065b0", "type": "bits", "width": 1, "reserved": true },
-        { "id": "_reserved066", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 26 } },
+        {
+          "id": "_reserved065b0",
+          "type": "bits",
+          "width": 1,
+          "reserved": true
+        },
+        {
+          "id": "_reserved066",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 26
+          }
+        },
         {
           "id": "dualWatch",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["Single Mode", "Double Wait", "Single Wait"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Single Mode",
+              "Double Wait",
+              "Single Wait"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "bands",
             "label": "Dual Watch",
             "widget": "select",
             "writable": false,
             "description": "Whether the radio watches one or both bands. Raw 1 = Double Wait and raw 2 = Single Wait (CHIRP/qdmr). verify.",
-            "menu": { "number": 10, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 10,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 100
           }
         },
         {
           "id": "mainBand",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["Band A", "Band B"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Band A",
+              "Band B"
+            ]
+          },
           "ui": {
-            "group": "display",
-            "subgroup": "bands",
+            "group": "cps",
+            "subgroup": "cps-display",
             "label": "Main Band",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 40
           }
         },
         {
           "id": "displayModeB",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["Channel Name", "Frequency"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Channel Name",
+              "Frequency"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "bands",
             "label": "Band B Display",
             "widget": "select",
             "writable": false,
             "description": "What Band B shows on screen. Which bit is band B vs A is verify on hardware.",
-            "menu": { "number": 9, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 9,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 93
           }
         },
         {
           "id": "displayModeA",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["Channel Name", "Frequency"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Channel Name",
+              "Frequency"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "bands",
             "label": "Band A Display",
             "widget": "select",
             "writable": false,
             "description": "What Band A shows on screen. Which bit is band A vs B is verify on hardware.",
-            "menu": { "number": 9, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 9,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 92
           }
         },
         {
           "id": "vfoModeB",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["Channel", "VFO"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Channel",
+              "VFO"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "bands",
             "label": "Band B Mode",
             "widget": "select",
             "writable": false,
             "description": "Whether Band B is in channel or VFO mode.",
-            "menu": { "number": 9, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 9,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 91
           }
         },
         {
           "id": "vfoModeA",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["Channel", "VFO"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Channel",
+              "VFO"
+            ]
+          },
           "ui": {
             "group": "display",
-            "subgroup": "bands",
             "label": "Band A Mode",
             "widget": "select",
             "writable": false,
             "description": "Whether Band A is in channel or VFO mode.",
-            "menu": { "number": 9, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 9,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 90
           }
         },
         {
           "id": "disableVfoMode",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "display",
-            "subgroup": "bands",
+            "group": "cps",
+            "subgroup": "cps-display",
             "label": "Disable VFO Mode",
             "widget": "switch",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 30
           }
         },
-        { "id": "_reserved081", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 4 } },
-        { "id": "_reserved085", "type": "bits", "width": 5, "reserved": true },
+        {
+          "id": "_reserved081",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 4
+          }
+        },
+        {
+          "id": "_reserved085",
+          "type": "bits",
+          "width": 5,
+          "reserved": true
+        },
         {
           "id": "sideKeyLock",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "keys",
-            "subgroup": "lock",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "Side Key Lock",
             "widget": "switch",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 20
           }
         },
         {
           "id": "knobLock",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "keys",
-            "subgroup": "lock",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "Knob Lock",
             "widget": "switch",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 10
           }
         },
         {
           "id": "keyLockMode",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["Manual", "Auto"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Manual",
+              "Auto"
+            ]
+          },
           "ui": {
             "group": "keys",
-            "subgroup": "lock",
             "label": "Key Lock",
             "widget": "select",
             "writable": false,
-            "description": "Whether the keypad lock is manual or automatic. Radio menu: 6-1-2 Key Functions."
+            "description": "Whether the keypad lock is manual or automatic. Radio menu: 6-1-2 Key Functions.",
+            "order": 10
           }
         },
         {
           "id": "autoLockDelay",
           "type": "u8",
-          "value": { "kind": "integer", "min": 0, "max": 60 },
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 60
+          },
           "ui": {
             "group": "keys",
-            "subgroup": "lock",
             "label": "Auto Lock Delay",
             "widget": "integer",
             "writable": false,
             "unit": "s",
-            "description": "Seconds of idle time before the keypad locks automatically. 0 means off; the radio's menu offers 5 to 60 seconds. Radio menu: 6-1-2 Key Functions (Delay Time)."
+            "description": "Seconds of idle time before the keypad locks automatically. 0 means off; the radio's menu offers 5 to 60 seconds. Radio menu: 6-1-2 Key Functions (Delay Time).",
+            "order": 20
           }
         },
         {
@@ -896,12 +1665,13 @@
             ]
           },
           "ui": {
-            "group": "keys",
-            "subgroup": "programmable",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "SK1 Short",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 30
           }
         },
         {
@@ -956,12 +1726,13 @@
             ]
           },
           "ui": {
-            "group": "keys",
-            "subgroup": "programmable",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "SK1 Long",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 40
           }
         },
         {
@@ -1016,12 +1787,13 @@
             ]
           },
           "ui": {
-            "group": "keys",
-            "subgroup": "programmable",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "SK2 Short",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 50
           }
         },
         {
@@ -1076,15 +1848,24 @@
             ]
           },
           "ui": {
-            "group": "keys",
-            "subgroup": "programmable",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "SK2 Long",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 60
           }
         },
-        { "id": "_reserved08b", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 2 } },
+        {
+          "id": "_reserved08b",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 2
+          }
+        },
         {
           "id": "p1Short",
           "type": "u8",
@@ -1137,12 +1918,13 @@
             ]
           },
           "ui": {
-            "group": "keys",
-            "subgroup": "programmable",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "P1 Short",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 70
           }
         },
         {
@@ -1197,12 +1979,13 @@
             ]
           },
           "ui": {
-            "group": "keys",
-            "subgroup": "programmable",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "P1 Long",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 80
           }
         },
         {
@@ -1257,12 +2040,13 @@
             ]
           },
           "ui": {
-            "group": "keys",
-            "subgroup": "programmable",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "P2 Short",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 90
           }
         },
         {
@@ -1317,16 +2101,33 @@
             ]
           },
           "ui": {
-            "group": "keys",
-            "subgroup": "programmable",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "P2 Long",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu)."
+            "description": "CPS-only (no on-radio menu).",
+            "order": 100
           }
         },
-        { "id": "_reserved091", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 2 } },
-        { "id": "_reserved093", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 13 } },
+        {
+          "id": "_reserved091",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 2
+          }
+        },
+        {
+          "id": "_reserved093",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 13
+          }
+        },
         {
           "id": "txTimeout",
           "type": "u8",
@@ -1370,175 +2171,294 @@
             ]
           },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "TX Timer (TOT)",
             "widget": "select",
             "writable": false,
             "description": "Maximum transmit time before the radio stops TX.",
-            "menu": { "number": 2, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 2,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 20
           }
         },
         {
           "id": "totPreAlert",
           "type": "u8",
-          "value": { "kind": "integer", "min": 0, "max": 10 },
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 10
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "TOT Pre-Alert",
             "widget": "integer",
             "writable": false,
             "unit": "s",
             "description": "Warning time before TOT expires. 0 means off.",
-            "menu": { "number": 3, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 3,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 30
           }
         },
         {
           "id": "voxLevel",
           "type": "u8",
-          "value": { "kind": "integer", "min": 0, "max": 9 },
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 9
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "VOX Level",
             "widget": "integer",
             "writable": false,
             "description": "Voice-operated transmit sensitivity. 0 means off.",
-            "menu": { "number": 4, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 4,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 40
           }
         },
         {
           "id": "voxDelay",
           "type": "u8",
-          "value": { "kind": "integer", "min": 3, "max": 50 },
+          "value": {
+            "kind": "integer",
+            "min": 3,
+            "max": 50
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "VOX Delay",
             "widget": "integer",
             "writable": false,
             "scale": 10,
             "unit": "s",
             "description": "Hang time after speech ends before VOX releases TX.",
-            "menu": { "number": 5, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 5,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 50
           }
         },
-        { "id": "_reserved0a4b7", "type": "bits", "width": 2, "reserved": true },
+        {
+          "id": "_reserved0a4b7",
+          "type": "bits",
+          "width": 2,
+          "reserved": true
+        },
         {
           "id": "powerSave",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["Off", "1:1", "1:2", "1:4"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "1:1",
+              "1:2",
+              "1:4"
+            ]
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "Power Save",
             "widget": "select",
             "writable": false,
             "description": "Receive duty cycle to save battery.",
-            "menu": { "number": 10, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 10,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 100
           }
         },
-        { "id": "_reserved0a4b3", "type": "bits", "width": 1, "reserved": true },
+        {
+          "id": "_reserved0a4b3",
+          "type": "bits",
+          "width": 1,
+          "reserved": true
+        },
         {
           "id": "weatherAlarm",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "Weather Alarm",
             "widget": "switch",
             "writable": false,
             "description": "Enables weather alert reception where supported.",
-            "menu": { "number": 13, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 13,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 130
           }
         },
-        { "id": "_reserved0a4b1", "type": "bits", "width": 1, "reserved": true },
+        {
+          "id": "_reserved0a4b1",
+          "type": "bits",
+          "width": 1,
+          "reserved": true
+        },
         {
           "id": "disableLeds",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "boolean" },
+          "value": {
+            "kind": "boolean"
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "display",
             "label": "Disable LEDs",
             "widget": "switch",
             "writable": false,
             "description": "Turns off indicator LEDs.",
-            "menu": { "number": 13, "code": "6-1-3 Display Func" }
+            "menu": {
+              "number": 13,
+              "code": "6-1-3 Display Func"
+            },
+            "order": 130
           }
         },
-        { "id": "_reserved0a5b7", "type": "bits", "width": 2, "reserved": true },
+        {
+          "id": "_reserved0a5b7",
+          "type": "bits",
+          "width": 2,
+          "reserved": true
+        },
         {
           "id": "tbstFrequency",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["1000 Hz", "1450 Hz", "1750 Hz", "2100 Hz"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "1000 Hz",
+              "1450 Hz",
+              "1750 Hz",
+              "2100 Hz"
+            ]
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "Tone Burst (TBST)",
             "widget": "select",
             "writable": false,
             "description": "Tone burst frequency for analog repeater access.",
-            "menu": { "number": 14, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 14,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 140
           }
         },
-        { "id": "_reserved0a5b3", "type": "bits", "width": 2, "reserved": true },
+        {
+          "id": "_reserved0a5b3",
+          "type": "bits",
+          "width": 2,
+          "reserved": true
+        },
         {
           "id": "steMode",
           "type": "bits",
           "width": 2,
-          "value": { "kind": "enum", "values": ["Off", "120°", "180°", "55 Hz"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "120°",
+              "180°",
+              "55 Hz"
+            ]
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "Squelch Tail Elimination",
             "widget": "select",
             "writable": false,
             "description": "Squelch tail elimination: raw 0 = Off, 1 = 120°, 2 = 180°, 3 = 55 Hz (CHIRP/qdmr agree). verify.",
-            "menu": { "number": 15, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 15,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 150
           }
         },
         {
           "id": "analogMicGain",
           "type": "u8",
-          "value": { "kind": "integer", "min": 0, "max": 9 },
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 9
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "Analog Mic Gain",
             "widget": "integer",
             "writable": false,
             "storageOffset": 1,
             "description": "Microphone gain for analog mode, shown as 1–10.",
-            "menu": { "number": 7, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 7,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 70
           }
         },
         {
           "id": "digitalMicGain",
           "type": "u8",
-          "value": { "kind": "integer", "min": 0, "max": 9 },
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 9
+          },
           "ui": {
-            "group": "tx-dmr",
-            "subgroup": "tx-audio",
+            "group": "other",
             "label": "Digital Mic Gain",
             "widget": "integer",
             "writable": false,
             "storageOffset": 1,
             "description": "Microphone gain for digital mode, shown as 1–10.",
-            "menu": { "number": 8, "code": "6-1-4 Other Func" }
+            "menu": {
+              "number": 8,
+              "code": "6-1-4 Other Func"
+            },
+            "order": 80
           }
         },
-        { "id": "_reserved0a8", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 601 } },
+        {
+          "id": "_reserved0a8",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 601
+          }
+        },
         {
           "id": "aprsInterval",
           "type": "u8",
-          "value": { "kind": "integer", "min": 0, "max": 7650, "scale": 30 },
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 7650,
+            "scale": 30
+          },
           "ui": {
             "group": "aprs",
             "label": "APRS Interval",
@@ -1546,74 +2466,129 @@
             "writable": false,
             "unit": "s",
             "description": "Beacon interval in seconds. Stored value times 30; 0 means off.",
-            "menu": { "number": 5, "code": "10 APRS" }
+            "menu": {
+              "number": 5,
+              "code": "10 APRS"
+            },
+            "order": 50
           }
         },
-        { "id": "_reserved302", "type": "bits", "width": 7, "reserved": true },
+        {
+          "id": "_reserved302",
+          "type": "bits",
+          "width": 7,
+          "reserved": true
+        },
         {
           "id": "aprsUploadBeacon",
           "type": "bits",
           "width": 1,
-          "value": { "kind": "enum", "values": ["GPS Beacon", "Fixed Beacon"] },
+          "value": {
+            "kind": "enum",
+            "values": [
+              "GPS Beacon",
+              "Fixed Beacon"
+            ]
+          },
           "ui": {
             "group": "aprs",
             "label": "Upload Beacon",
             "widget": "select",
             "writable": false,
             "description": "Whether APRS uploads live GPS or a fixed position.",
-            "menu": { "number": 7, "code": "10 APRS" }
+            "menu": {
+              "number": 7,
+              "code": "10 APRS"
+            },
+            "order": 70
           }
         },
-        { "id": "_reserved303", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 3 } },
+        {
+          "id": "_reserved303",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 3
+          }
+        },
         {
           "id": "aprsFixedLat",
           "type": "u8",
-          "value": { "kind": "ascii", "length": 9 },
+          "value": {
+            "kind": "ascii",
+            "length": 9
+          },
           "ui": {
-            "group": "aprs",
+            "group": "cps",
             "label": "Fixed Beacon Latitude",
             "widget": "text",
             "writable": false,
-            "description": "MIT layout: nine-byte ASCII at 0x306–0x30E. CPS-only (no on-radio menu). verify."
+            "description": "MIT layout: nine-byte ASCII at 0x306–0x30E. CPS-only (no on-radio menu). verify.",
+            "order": 10,
+            "subgroup": "cps-aprs"
           }
         },
         {
           "id": "aprsFixedLatDir",
           "type": "u8",
-          "value": { "kind": "ascii", "length": 1 },
+          "value": {
+            "kind": "ascii",
+            "length": 1
+          },
           "ui": {
-            "group": "aprs",
+            "group": "cps",
             "label": "Latitude Hemisphere",
             "widget": "text",
             "writable": false,
-            "description": "MIT layout: one ASCII byte at 0x30F (N 0x4E, S 0x53). 0x00 unset (empty). CPS-only (no on-radio menu). verify."
+            "description": "MIT layout: one ASCII byte at 0x30F (N 0x4E, S 0x53). 0x00 unset (empty). CPS-only (no on-radio menu). verify.",
+            "order": 20,
+            "subgroup": "cps-aprs"
           }
         },
         {
           "id": "aprsFixedLon",
           "type": "u8",
-          "value": { "kind": "ascii", "length": 9 },
+          "value": {
+            "kind": "ascii",
+            "length": 9
+          },
           "ui": {
-            "group": "aprs",
+            "group": "cps",
             "label": "Fixed Beacon Longitude",
             "widget": "text",
             "writable": false,
-            "description": "MIT layout: nine-byte ASCII at 0x310–0x318. CPS-only (no on-radio menu). verify."
+            "description": "MIT layout: nine-byte ASCII at 0x310–0x318. CPS-only (no on-radio menu). verify.",
+            "order": 30,
+            "subgroup": "cps-aprs"
           }
         },
         {
           "id": "aprsFixedLonDir",
           "type": "u8",
-          "value": { "kind": "ascii", "length": 1 },
+          "value": {
+            "kind": "ascii",
+            "length": 1
+          },
           "ui": {
-            "group": "aprs",
+            "group": "cps",
             "label": "Longitude Hemisphere",
             "widget": "text",
             "writable": false,
-            "description": "MIT layout: one ASCII byte at 0x319 (E 0x45, W 0x57). 0x00 unset (empty). CPS-only (no on-radio menu). verify."
+            "description": "MIT layout: one ASCII byte at 0x319 (E 0x45, W 0x57). 0x00 unset (empty). CPS-only (no on-radio menu). verify.",
+            "order": 40,
+            "subgroup": "cps-aprs"
           }
         },
-        { "id": "_reserved31a", "type": "u8", "reserved": true, "value": { "kind": "ascii", "length": 6 } }
+        {
+          "id": "_reserved31a",
+          "type": "u8",
+          "reserved": true,
+          "value": {
+            "kind": "ascii",
+            "length": 6
+          }
+        }
       ]
     }
   ],

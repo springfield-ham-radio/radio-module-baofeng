@@ -246,7 +246,48 @@ const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
   aprsFixedLonDir: { group: 'cps', subgroup: 'cps-aprs', order: 40 },
 };
 
-const SETTINGS_UI_ORDER_BY_GROUP: Record<(typeof SETTINGS_UI_GROUP_IDS)[number], string[]> = {
+const SETTINGS_UI_DISPLAY_TOP_LEVEL: string[] = [
+  'backlightBrightness',
+  'backlightDuration',
+  'powerOnDisplay',
+  'callFontColor',
+  'channelAColor',
+  'channelBColor',
+  'zoneAColor',
+  'zoneBColor',
+  'vfoModeA',
+  'vfoModeB',
+  'displayModeA',
+  'displayModeB',
+  'dualWatch',
+  'disableLeds',
+  'menuExitTime',
+];
+
+const SETTINGS_UI_CPS_SUBGROUPS: Record<string, string[]> = {
+  'cps-startup': ['powerOnLine1', 'powerOnLine2', 'allowMcuReset'],
+  'cps-voice': ['bootTone', 'voicePrompt'],
+  'cps-keys': [
+    'knobLock',
+    'sideKeyLock',
+    'sk1Short',
+    'sk1Long',
+    'sk2Short',
+    'sk2Long',
+    'p1Short',
+    'p1Long',
+    'p2Short',
+    'p2Long',
+  ],
+  'cps-display': ['showVolumeChange', 'standbyFontColor', 'disableVfoMode', 'mainBand'],
+  'cps-gps': ['distanceUnit', 'speedUnit', 'gpsReportInterval'],
+  'cps-aprs': ['aprsFixedLat', 'aprsFixedLatDir', 'aprsFixedLon', 'aprsFixedLonDir'],
+};
+
+const SETTINGS_UI_ORDER_BY_GROUP: Record<
+  Exclude<(typeof SETTINGS_UI_GROUP_IDS)[number], 'display' | 'cps'>,
+  string[]
+> = {
   voice: [
     'radioSilent',
     'lowBatteryTone',
@@ -258,25 +299,6 @@ const SETTINGS_UI_ORDER_BY_GROUP: Record<(typeof SETTINGS_UI_GROUP_IDS)[number],
     'talkPermitTone',
   ],
   keys: ['keyLockMode', 'autoLockDelay'],
-  display: [
-    'backlightBrightness',
-    'backlightDuration',
-    'powerOnDisplay',
-    'callFontColor',
-    'channelAColor',
-    'channelBColor',
-    'zoneAColor',
-    'zoneBColor',
-    'vfoModeA',
-    'vfoModeB',
-    'displayModeA',
-    'displayModeB',
-    'dualWatch',
-    'disableLeds',
-    'menuExitTime',
-    'showClock',
-    'dateFormat',
-  ],
   other: [
     'autoPowerOff',
     'txTimeout',
@@ -295,34 +317,6 @@ const SETTINGS_UI_ORDER_BY_GROUP: Record<(typeof SETTINGS_UI_GROUP_IDS)[number],
   ],
   gps: ['gnssEnabled', 'timeZone', 'positionFormat', 'gnssMode'],
   aprs: ['aprsInterval', 'aprsUploadBeacon'],
-  cps: [
-    'powerOnLine1',
-    'powerOnLine2',
-    'allowMcuReset',
-    'bootTone',
-    'voicePrompt',
-    'knobLock',
-    'sideKeyLock',
-    'sk1Short',
-    'sk1Long',
-    'sk2Short',
-    'sk2Long',
-    'p1Short',
-    'p1Long',
-    'p2Short',
-    'p2Long',
-    'showVolumeChange',
-    'standbyFontColor',
-    'disableVfoMode',
-    'mainBand',
-    'distanceUnit',
-    'speedUnit',
-    'gpsReportInterval',
-    'aprsFixedLat',
-    'aprsFixedLatDir',
-    'aprsFixedLon',
-    'aprsFixedLonDir',
-  ],
 };
 
 function settingsUiGroups(): RadioMemoryMapUiGroup[] {
@@ -331,12 +325,12 @@ function settingsUiGroups(): RadioMemoryMapUiGroup[] {
   );
 }
 
-function flattenedSettingsFieldIds(group: RadioMemoryMapUiGroup): string[] {
-  const ids = group.fields.map((field) => field.fieldId);
-  for (const subgroup of group.groups) {
-    ids.push(...subgroup.fields.map((field) => field.fieldId));
-  }
-  return ids;
+function topLevelFieldIds(group: RadioMemoryMapUiGroup): string[] {
+  return group.fields.filter((field) => !field.ui.subgroup).map((field) => field.fieldId);
+}
+
+function subgroupFieldIds(group: RadioMemoryMapUiGroup, subgroupId: string): string[] {
+  return group.groups.find((entry) => entry.id === subgroupId)?.fields.map((field) => field.fieldId) ?? [];
 }
 
 const KEY_FIELD_OFFSETS: Array<[string, number]> = [
@@ -660,9 +654,19 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       expect(field.ui?.order, field.id).toBe(expected.order);
     }
 
-    for (const groupId of SETTINGS_UI_GROUP_IDS) {
-      const group = uiGroups.find((entry) => entry.id === groupId);
-      expect(flattenedSettingsFieldIds(group!), groupId).toEqual(SETTINGS_UI_ORDER_BY_GROUP[groupId]);
+    const display = uiGroups.find((entry) => entry.id === 'display')!;
+    expect(topLevelFieldIds(display)).toEqual(SETTINGS_UI_DISPLAY_TOP_LEVEL);
+    expect(subgroupFieldIds(display, 'time-set')).toEqual(['showClock', 'dateFormat']);
+
+    for (const groupId of ['voice', 'keys', 'other', 'gps', 'aprs'] as const) {
+      const group = uiGroups.find((entry) => entry.id === groupId)!;
+      expect(group.fields.map((field) => field.fieldId), groupId).toEqual(SETTINGS_UI_ORDER_BY_GROUP[groupId]);
+    }
+
+    const cps = uiGroups.find((entry) => entry.id === 'cps')!;
+    expect(topLevelFieldIds(cps)).toEqual([]);
+    for (const [subgroupId, expectedIds] of Object.entries(SETTINGS_UI_CPS_SUBGROUPS)) {
+      expect(subgroupFieldIds(cps, subgroupId), subgroupId).toEqual(expectedIds);
     }
   });
 
