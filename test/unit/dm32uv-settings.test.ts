@@ -34,7 +34,7 @@ const DECOY_PHYSICAL_PAGE = 4;
 const KEY_FUNCTION_FM_RADIO = 22;
 const KEY_FUNCTION_VOLT = 2;
 
-// Button-function labels: MIT DM32-Protocol-Spec 05-DATA-STRUCTURES.md (enum 0–42).
+// Button-function labels: MIT DM32-Protocol-Spec 05-DATA-STRUCTURES.md, codes 0–42 (43 labels including None).
 // Backlight duration labels: CHIRP/qdmr agree (12 values, 0 = Always On); verify on hardware.
 
 const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
@@ -85,6 +85,131 @@ const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
   { id: 'aprsUploadBeacon', number: 7, code: '10 APRS' },
 ];
 
+const CPS_ONLY = [
+  'powerOnLine1',
+  'powerOnLine2',
+  'allowMcuReset',
+  'bootTone',
+  'voicePrompt',
+  'showVolumeChange',
+  'standbyFontColor',
+  'disableVfoMode',
+  'mainBand',
+  'distanceUnit',
+  'speedUnit',
+  'gpsReportInterval',
+  'knobLock',
+  'sideKeyLock',
+  'sk1Short',
+  'sk1Long',
+  'sk2Short',
+  'sk2Long',
+  'p1Short',
+  'p1Long',
+  'p2Short',
+  'p2Long',
+  'aprsFixedLat',
+  'aprsFixedLatDir',
+  'aprsFixedLon',
+  'aprsFixedLonDir',
+];
+
+const KEY_FUNCTIONS_MENU_ONLY = ['keyLockMode', 'autoLockDelay'];
+
+const KEY_FUNCTION_BY_CODE: Record<number, string> = {
+  0: 'None',
+  1: 'Power Select',
+  2: 'Volt',
+  3: 'Talkaround',
+  4: 'Digital Encrypt',
+  5: 'Call',
+  6: 'VOX',
+  7: 'V/M',
+  8: 'Alarm',
+  9: 'One Touch Call 1',
+  10: 'One Touch Call 2',
+  11: 'One Touch Call 3',
+  12: 'One Touch Call 4',
+  13: 'One Touch Call 5',
+  14: 'SMS',
+  15: 'CSV Contacts',
+  16: 'Zone Up',
+  17: 'Zone Down',
+  18: 'Scan',
+  19: 'Record Switch',
+  20: 'Previous Record',
+  21: 'Next Record',
+  22: 'FM Radio',
+  23: 'FM Search',
+  24: 'GPS Information',
+  25: 'Monitor',
+  26: 'Switch Main Channel',
+  27: 'Lone Work',
+  28: 'Keypad Lock',
+  29: 'Nuisance Channel Delete',
+  30: 'TBST Send',
+  31: 'APRS Send',
+  32: 'Channel Type',
+  33: 'Display Mode',
+  34: 'CTC Scan',
+  35: 'CTC Setting',
+  36: 'Silent Tone',
+  37: 'Roaming',
+  38: 'Sub-PTT',
+  39: 'Analog Scramble Switch',
+  40: 'One Key Scan Freq',
+  41: 'Flashlight',
+  42: 'Man Down Alarm',
+};
+const KEY_FUNCTION_COUNT = 43;
+
+const KEY_FIELD_OFFSETS: Array<[string, number]> = [
+  ['sk1Short', 0x4087],
+  ['sk1Long', 0x4088],
+  ['sk2Short', 0x4089],
+  ['sk2Long', 0x408a],
+  ['p1Short', 0x408d],
+  ['p1Long', 0x408e],
+  ['p2Short', 0x408f],
+  ['p2Long', 0x4090],
+];
+
+/** [field, logical byte, shift, width, value count, label at the highest index]. */
+const ENUM_LAYOUT: Array<[string, number, number, number, number, string]> = [
+  ['powerOnDisplay', 0x4000, 0, 8, 3, 'Battery Voltage'],
+  ['autoPowerOff', 0x401e, 0, 8, 6, '480 min'],
+  ['backlightDuration', 0x4031, 0, 8, 12, '5 min'],
+  ['menuExitTime', 0x4032, 0, 8, 13, '60 s'],
+  ['dateFormat', 0x4033, 3, 1, 2, 'DD/MM/YYYY'],
+  ['callFontColor', 0x4034, 0, 4, 8, 'Blue'],
+  ['standbyFontColor', 0x4035, 0, 4, 8, 'Blue'],
+  ['channelAColor', 0x4038, 0, 4, 8, 'Blue'],
+  ['channelBColor', 0x4039, 0, 4, 8, 'Blue'],
+  ['zoneAColor', 0x403a, 0, 4, 8, 'Blue'],
+  ['zoneBColor', 0x403b, 0, 4, 8, 'Blue'],
+  ['positionFormat', 0x4040, 6, 1, 2, 'DMS'],
+  ['speedUnit', 0x4040, 5, 1, 2, 'mph'],
+  ['gnssMode', 0x4040, 3, 2, 3, 'GPS + BeiDou'],
+  ['distanceUnit', 0x4040, 2, 1, 2, 'Imperial'],
+  ['timeZone', 0x4041, 0, 8, 26, 'UTC+13:00'],
+  ['smsFormat', 0x4065, 1, 2, 3, 'D-SMS'],
+  ['dualWatch', 0x4080, 6, 2, 3, 'Double Wait'],
+  ['mainBand', 0x4080, 5, 1, 2, 'Band B'],
+  ['displayModeB', 0x4080, 4, 1, 2, 'Frequency'],
+  ['displayModeA', 0x4080, 3, 1, 2, 'Frequency'],
+  ['vfoModeB', 0x4080, 2, 1, 2, 'VFO'],
+  ['vfoModeA', 0x4080, 1, 1, 2, 'VFO'],
+  ['keyLockMode', 0x4085, 0, 1, 2, 'Auto'],
+  ['sk1Short', 0x4087, 0, 8, KEY_FUNCTION_COUNT, 'Man Down Alarm'],
+  ['txTimeout', 0x40a0, 0, 8, 34, '495 s'],
+  ['powerSave', 0x40a4, 4, 2, 4, '1:4'],
+  ['tbstFrequency', 0x40a5, 4, 2, 4, '2100 Hz'],
+  ['steMode', 0x40a5, 0, 2, 4, '240°'],
+  ['aprsUploadBeacon', 0x4302, 0, 1, 2, 'Fixed Beacon'],
+  ['aprsFixedLatDir', 0x430f, 0, 8, 2, 'S'],
+  ['aprsFixedLonDir', 0x431a, 0, 8, 2, 'W'],
+];
+
 const BOOLEAN_WALK: Array<[number, number, string]> = [
   [0x401d, 1 << 0, 'allowMcuReset'],
   [0x4020, 1 << 7, 'radioSilent'],
@@ -117,12 +242,6 @@ function settingsStruct(): RadioMemoryMap['structs'][number] {
   return struct;
 }
 
-function settingsFieldIds(): string[] {
-  return settingsStruct()
-    .fields.filter((field) => !field.reserved)
-    .map((field) => field.id);
-}
-
 function bufferIndex(logical: number): number {
   if (logical >>> 12 !== SETTINGS_TAG) {
     throw new Error(`logical 0x${logical.toString(16)} is not on settings page`);
@@ -139,6 +258,14 @@ function writeAscii(image: Uint8Array, logical: number, text: string, length: nu
   for (let index = 0; index < length; index += 1) {
     writeByte(image, logical + index, bytes[index] ?? 0);
   }
+}
+
+function blankSettingsImage(fill: number): Uint8Array {
+  const image = new Uint8Array(IMAGE_SIZE).fill(0xff);
+  const pageStart = SETTINGS_PHYSICAL_PAGE * PAGE_SIZE;
+  image.fill(fill, pageStart, pageStart + TAG_OFFSET);
+  image[pageStart + TAG_OFFSET] = SETTINGS_TAG;
+  return image;
 }
 
 /** Independent fixture bytes for tag 0x04 (logical 0x4000+). */
@@ -318,32 +445,86 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
 
     const fieldById = new Map(fields.map((field) => [field.id, field]));
     for (const { id, number, code } of ON_RADIO_MENU) {
-      expect(fieldById.get(id)?.ui?.menu).toEqual({ number, code });
+      expect(fieldById.get(id)?.ui?.menu, id).toEqual({ number, code });
     }
-    for (const field of fields) {
-      if (field.ui?.description?.includes('CPS-only')) {
-        expect(field.ui.menu).toBeUndefined();
+
+    const withMenu = fields.filter((field) => field.ui?.menu).map((field) => field.id);
+    expect(withMenu.sort()).toEqual(ON_RADIO_MENU.map((entry) => entry.id).sort());
+
+    const cpsOnly = fields.filter((field) => field.ui?.description?.includes('CPS-only (no on-radio menu).'));
+    expect(cpsOnly.map((field) => field.id).sort()).toEqual([...CPS_ONLY].sort());
+
+    expect(ON_RADIO_MENU.length + CPS_ONLY.length + KEY_FUNCTIONS_MENU_ONLY.length).toBe(73);
+    expect(fieldById.has('longPressTime')).toBe(false);
+  });
+
+  it('points key lock fields at the Key Functions menu without a menu number', () => {
+    const fields = settingsStruct().fields;
+    for (const id of KEY_FUNCTIONS_MENU_ONLY) {
+      const ui = fields.find((field) => field.id === id)?.ui;
+      expect(ui?.menu, id).toBeUndefined();
+      expect(ui?.description, id).toContain('Radio menu: 6-1-2 Key Functions');
+      expect(ui?.description, id).not.toContain('CPS-only');
+    }
+  });
+
+  it('labels every MIT key-function code and decodes it at each key byte', () => {
+    expect(Object.keys(KEY_FUNCTION_BY_CODE)).toHaveLength(KEY_FUNCTION_COUNT);
+    for (const [fieldId, logical] of KEY_FIELD_OFFSETS) {
+      for (const [code, label] of Object.entries(KEY_FUNCTION_BY_CODE)) {
+        const image = blankSettingsImage(0x00);
+        writeByte(image, logical, Number(code));
+        const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
+        expect(decoded[fieldId], `${fieldId} code ${code}`).toBe(label);
       }
     }
-    expect(fieldById.get('keyLockMode')?.ui?.menu).toBeUndefined();
-    expect(fieldById.get('autoLockDelay')?.ui?.menu).toBeUndefined();
-    expect(fieldById.get('_reserved093')).toBeUndefined();
-    expect(settingsFieldIds()).toHaveLength(73);
+  });
+
+  it('places every enum at its byte and bits with the full value list', () => {
+    for (const [fieldId, logical, shift, width, count, lastLabel] of ENUM_LAYOUT) {
+      const field = settingsStruct().fields.find((entry) => entry.id === fieldId);
+      expect(field?.value?.kind === 'enum' && field.value.values.length, fieldId).toBe(count);
+
+      const image = blankSettingsImage(0x00);
+      writeByte(image, logical, (count - 1) << shift);
+      const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
+      expect(decoded[fieldId], fieldId).toBe(lastLabel);
+
+      if (width < 8) {
+        const others = blankSettingsImage(0x00);
+        writeByte(others, logical, 0xff & ~(((1 << width) - 1) << shift));
+        const zero = decodeMemoryMap(memoryMap, others, memoryConfig).radioSettings as Record<string, unknown>;
+        expect(zero[fieldId], `${fieldId} ignores neighbouring bits`).toBe(
+          (field?.value?.kind === 'enum' && field.value.values[0]) || undefined,
+        );
+      }
+    }
   });
 
   it('walks each boolean bit in isolation', () => {
+    const booleanIds = settingsStruct()
+      .fields.filter((field) => !field.reserved && field.value?.kind === 'boolean')
+      .map((field) => field.id);
+    expect(BOOLEAN_WALK.map(([, , fieldId]) => fieldId).sort()).toEqual(booleanIds.sort());
+
     for (const [logical, mask, fieldId] of BOOLEAN_WALK) {
-      const imageOn = new Uint8Array(IMAGE_SIZE).fill(0xff);
-      imageOn[SETTINGS_PHYSICAL_PAGE * PAGE_SIZE + TAG_OFFSET] = SETTINGS_TAG;
+      const sameByte = BOOLEAN_WALK.filter(([address, , id]) => address === logical && id !== fieldId);
+
+      const imageOn = blankSettingsImage(0x00);
       writeByte(imageOn, logical, mask);
       const on = decodeMemoryMap(memoryMap, imageOn, memoryConfig).radioSettings as Record<string, unknown>;
-      expect(on[fieldId]).toBe(true);
+      expect(on[fieldId], fieldId).toBe(true);
+      for (const [, , otherId] of sameByte) {
+        expect(on[otherId], `${otherId} with only ${fieldId} set`).toBe(false);
+      }
 
-      const imageOff = new Uint8Array(IMAGE_SIZE).fill(0xff);
-      imageOff[SETTINGS_PHYSICAL_PAGE * PAGE_SIZE + TAG_OFFSET] = SETTINGS_TAG;
-      writeByte(imageOff, logical, 0x00);
+      const imageOff = blankSettingsImage(0x00);
+      writeByte(imageOff, logical, 0xff & ~mask);
       const off = decodeMemoryMap(memoryMap, imageOff, memoryConfig).radioSettings as Record<string, unknown>;
-      expect(off[fieldId]).toBe(false);
+      expect(off[fieldId], fieldId).toBe(false);
+      for (const [, , otherId] of sameByte) {
+        expect(off[otherId], `${otherId} with only ${fieldId} clear`).toBe(true);
+      }
     }
   });
 
