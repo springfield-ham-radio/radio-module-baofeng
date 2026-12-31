@@ -31,7 +31,7 @@
     },
     {
       "id": "gps",
-      "label": "9 GPS"
+      "label": "9 GNSS"
     },
     {
       "id": "aprs",
@@ -56,7 +56,7 @@
         },
         {
           "id": "cps-gps",
-          "label": "GPS"
+          "label": "GNSS"
         },
         {
           "id": "cps-aprs",
@@ -1101,13 +1101,13 @@
           },
           "ui": {
             "group": "gps",
-            "label": "Position Format",
+            "label": "Disp Format",
             "widget": "select",
             "writable": false,
             "description": "How latitude and longitude are shown.",
             "menu": {
               "number": 4,
-              "code": "9 GPS"
+              "code": "9 GNSS"
             },
             "order": 40
           }
@@ -1154,7 +1154,7 @@
             "description": "Which satellite systems to use.",
             "menu": {
               "number": 5,
-              "code": "9 GPS"
+              "code": "9 GNSS"
             },
             "order": 50
           }
@@ -1195,7 +1195,7 @@
             "description": "Turns the internal GNSS receiver on or off.",
             "menu": {
               "number": 1,
-              "code": "9 GPS"
+              "code": "9 GNSS"
             },
             "order": 10
           }
@@ -1242,7 +1242,7 @@
             "description": "Offset from UTC used for the clock.",
             "menu": {
               "number": 3,
-              "code": "9 GPS"
+              "code": "9 GNSS"
             },
             "order": 30
           }

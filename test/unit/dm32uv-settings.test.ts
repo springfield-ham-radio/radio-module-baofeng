@@ -77,10 +77,10 @@ const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
   { id: 'menuExitTime', number: 15, code: '6-1-3 Display Func' },
   { id: 'showClock', number: 16, code: '6-1-3 Display Func › Time Set' },
   { id: 'dateFormat', number: 16, code: '6-1-3 Display Func › Time Set' },
-  { id: 'gnssEnabled', number: 1, code: '9 GPS' },
-  { id: 'gnssMode', number: 5, code: '9 GPS' },
-  { id: 'positionFormat', number: 4, code: '9 GPS' },
-  { id: 'timeZone', number: 3, code: '9 GPS' },
+  { id: 'gnssEnabled', number: 1, code: '9 GNSS' },
+  { id: 'timeZone', number: 3, code: '9 GNSS' },
+  { id: 'positionFormat', number: 4, code: '9 GNSS' },
+  { id: 'gnssMode', number: 5, code: '9 GNSS' },
   { id: 'txTimeout', number: 2, code: '6-1-4 Other Func' },
   { id: 'totPreAlert', number: 3, code: '6-1-4 Other Func' },
   { id: 'voxLevel', number: 4, code: '6-1-4 Other Func' },
@@ -143,6 +143,13 @@ const DISPLAY_FUNC_MENU: Array<{
   { id: 'menuExitTime', item: 15, label: 'Menu Exit Time', order: 150 },
   { id: 'showClock', item: 16, label: 'Standby Clock', order: 160, subgroup: 'time-set' },
   { id: 'dateFormat', item: 16, label: 'Date Format', order: 161, subgroup: 'time-set' },
+];
+
+const GNSS_MENU: Array<{ id: string; item: number; label: string; order: number }> = [
+  { id: 'gnssEnabled', item: 1, label: 'GNSS On/Off', order: 10 },
+  { id: 'timeZone', item: 3, label: 'Time Zone', order: 30 },
+  { id: 'positionFormat', item: 4, label: 'Disp Format', order: 40 },
+  { id: 'gnssMode', item: 5, label: 'GNSS Mode', order: 50 },
 ];
 
 const OTHER_FUNC_MENU: Array<{ id: string; item: number; label: string; order: number }> = [
@@ -361,7 +368,7 @@ const SETTINGS_UI_ORDER_BY_GROUP: Record<
   voice: VOICE_MENU_ITEM_ORDER,
   keys: KEYS_MENU_LAYOUT.map((entry) => entry.id),
   other: OTHER_FUNC_MENU.map((entry) => entry.id),
-  gps: ['gnssEnabled', 'timeZone', 'positionFormat', 'gnssMode'],
+  gps: GNSS_MENU.map((entry) => entry.id),
   aprs: ['aprsInterval', 'aprsUploadBeacon'],
 };
 
@@ -816,6 +823,29 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       expect(ui?.group, id).toBe('cps');
       expect(ui?.subgroup, id).toBe('cps-display');
       expect(ui?.menu, id).toBeUndefined();
+    }
+  });
+
+  it('maps menu 9 GNSS per Bryan on-radio hand check', () => {
+    expect(memoryMap.groups?.find((group) => group.id === 'gps')?.label).toBe('9 GNSS');
+    expect(memoryMap.groups?.find((group) => group.id === 'cps')?.groups?.find((sub) => sub.id === 'cps-gps')?.label).toBe(
+      'GNSS',
+    );
+
+    const fieldById = new Map(
+      settingsStruct()
+        .fields.filter((field) => !field.reserved)
+        .map((field) => [field.id, field]),
+    );
+    const gnss = settingsUiGroups().find((group) => group.id === 'gps')!;
+    expect(gnss.fields.map((field) => field.fieldId)).toEqual(GNSS_MENU.map((entry) => entry.id));
+
+    for (const { id, item, label, order } of GNSS_MENU) {
+      const ui = fieldById.get(id)?.ui;
+      expect(ui?.group, id).toBe('gps');
+      expect(ui?.label, id).toBe(label);
+      expect(ui?.order, id).toBe(order);
+      expect(ui?.menu, id).toEqual({ number: item, code: '9 GNSS' });
     }
   });
 
