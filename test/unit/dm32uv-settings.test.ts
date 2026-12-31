@@ -81,9 +81,6 @@ const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
   { id: 'gnssMode', number: 5, code: '9 GPS' },
   { id: 'positionFormat', number: 4, code: '9 GPS' },
   { id: 'timeZone', number: 3, code: '9 GPS' },
-  { id: 'privateCallMatch', number: 18, code: '6-1-4 Other Func' },
-  { id: 'groupCallMatch', number: 19, code: '6-1-4 Other Func' },
-  { id: 'smsFormat', number: 17, code: '6-1-4 Other Func' },
   { id: 'txTimeout', number: 2, code: '6-1-4 Other Func' },
   { id: 'totPreAlert', number: 3, code: '6-1-4 Other Func' },
   { id: 'voxLevel', number: 4, code: '6-1-4 Other Func' },
@@ -117,9 +114,11 @@ const CPS_ONLY = [
 ];
 
 /** On-radio menu items (fields with ui.menu) after Bryan hand-check menu fixes. */
-const ON_RADIO_MENU_FIELD_COUNT = 56;
+const CPS_DMR_FIELDS = ['smsFormat', 'privateCallMatch', 'groupCallMatch'];
+
+const ON_RADIO_MENU_FIELD_COUNT = 53;
 const CPS_ONLY_FIELD_COUNT = 15;
-const SETTINGS_WITHOUT_MENU_COUNT = 17;
+const SETTINGS_WITHOUT_MENU_COUNT = 20;
 
 const DISPLAY_FUNC_MENU: Array<{
   id: string;
@@ -144,6 +143,20 @@ const DISPLAY_FUNC_MENU: Array<{
   { id: 'menuExitTime', item: 15, label: 'Menu Exit Time', order: 150 },
   { id: 'showClock', item: 16, label: 'Standby Clock', order: 160, subgroup: 'time-set' },
   { id: 'dateFormat', item: 16, label: 'Date Format', order: 161, subgroup: 'time-set' },
+];
+
+const OTHER_FUNC_MENU: Array<{ id: string; item: number; label: string; order: number }> = [
+  { id: 'autoPowerOff', item: 1, label: 'Auto PowerOff', order: 10 },
+  { id: 'txTimeout', item: 2, label: 'TX Timer', order: 20 },
+  { id: 'totPreAlert', item: 3, label: 'TOT Predict', order: 30 },
+  { id: 'voxLevel', item: 4, label: 'VOX', order: 40 },
+  { id: 'voxDelay', item: 5, label: 'VOX Delay', order: 50 },
+  { id: 'analogMicGain', item: 7, label: 'Ana MIC Gain', order: 70 },
+  { id: 'digitalMicGain', item: 8, label: 'Giti MIC Gain', order: 80 },
+  { id: 'powerSave', item: 10, label: 'PowerSave', order: 100 },
+  { id: 'weatherAlarm', item: 13, label: 'Weather Alarm', order: 130 },
+  { id: 'tbstFrequency', item: 14, label: 'TBST Sel', order: 140 },
+  { id: 'steMode', item: 15, label: 'Tail', order: 150 },
 ];
 
 const VOICE_MENU_ITEM_ORDER = [
@@ -289,9 +302,9 @@ const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
   weatherAlarm: { group: 'other', order: 130 },
   tbstFrequency: { group: 'other', order: 140 },
   steMode: { group: 'other', order: 150 },
-  smsFormat: { group: 'other', order: 170 },
-  privateCallMatch: { group: 'other', order: 180 },
-  groupCallMatch: { group: 'other', order: 190 },
+  smsFormat: { group: 'cps', subgroup: 'cps-dmr', order: 10 },
+  privateCallMatch: { group: 'cps', subgroup: 'cps-dmr', order: 20 },
+  groupCallMatch: { group: 'cps', subgroup: 'cps-dmr', order: 30 },
   gnssEnabled: { group: 'gps', order: 10 },
   timeZone: { group: 'gps', order: 30 },
   positionFormat: { group: 'gps', order: 40 },
@@ -338,6 +351,7 @@ const SETTINGS_UI_CPS_SUBGROUPS: Record<string, string[]> = {
   'cps-display': ['showVolumeChange', 'displayModeA', 'displayModeB', 'disableVfoMode', 'mainBand'],
   'cps-gps': ['distanceUnit', 'speedUnit', 'gpsReportInterval'],
   'cps-aprs': ['aprsFixedLat', 'aprsFixedLatDir', 'aprsFixedLon', 'aprsFixedLonDir'],
+  'cps-dmr': CPS_DMR_FIELDS,
 };
 
 const SETTINGS_UI_ORDER_BY_GROUP: Record<
@@ -346,22 +360,7 @@ const SETTINGS_UI_ORDER_BY_GROUP: Record<
 > = {
   voice: VOICE_MENU_ITEM_ORDER,
   keys: KEYS_MENU_LAYOUT.map((entry) => entry.id),
-  other: [
-    'autoPowerOff',
-    'txTimeout',
-    'totPreAlert',
-    'voxLevel',
-    'voxDelay',
-    'analogMicGain',
-    'digitalMicGain',
-    'powerSave',
-    'weatherAlarm',
-    'tbstFrequency',
-    'steMode',
-    'smsFormat',
-    'privateCallMatch',
-    'groupCallMatch',
-  ],
+  other: OTHER_FUNC_MENU.map((entry) => entry.id),
   gps: ['gnssEnabled', 'timeZone', 'positionFormat', 'gnssMode'],
   aprs: ['aprsInterval', 'aprsUploadBeacon'],
 };
@@ -684,6 +683,7 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       'cps-display',
       'cps-gps',
       'cps-aprs',
+      'cps-dmr',
     ]);
     expect(
       settingsStruct()
@@ -744,8 +744,8 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     expect(ON_RADIO_MENU_FIELD_COUNT + SETTINGS_WITHOUT_MENU_COUNT).toBe(73);
     const withoutMenu = fields.filter((field) => !field.ui?.menu).map((field) => field.id);
     expect(withoutMenu).toHaveLength(SETTINGS_WITHOUT_MENU_COUNT);
-    expect(withoutMenu).toEqual(
-      expect.arrayContaining(['displayModeA', 'displayModeB', ...CPS_ONLY]),
+    expect(withoutMenu.sort()).toEqual(
+      [...CPS_ONLY, 'displayModeA', 'displayModeB', ...CPS_DMR_FIELDS].sort(),
     );
     expect(fieldById.has('longPressTime')).toBe(false);
   });
@@ -815,6 +815,33 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       const ui = fieldById.get(id)?.ui;
       expect(ui?.group, id).toBe('cps');
       expect(ui?.subgroup, id).toBe('cps-display');
+      expect(ui?.menu, id).toBeUndefined();
+    }
+  });
+
+  it('maps 6-1-4 Other Func menu items per Bryan on-radio hand check', () => {
+    const fieldById = new Map(
+      settingsStruct()
+        .fields.filter((field) => !field.reserved)
+        .map((field) => [field.id, field]),
+    );
+    const other = settingsUiGroups().find((group) => group.id === 'other')!;
+    expect(other.fields.map((field) => field.fieldId)).toEqual(OTHER_FUNC_MENU.map((entry) => entry.id));
+
+    for (const { id, item, label, order } of OTHER_FUNC_MENU) {
+      const ui = fieldById.get(id)?.ui;
+      expect(ui?.group, id).toBe('other');
+      expect(ui?.label, id).toBe(label);
+      expect(ui?.order, id).toBe(order);
+      expect(ui?.menu, id).toEqual({ number: item, code: '6-1-4 Other Func' });
+    }
+
+    const cps = settingsUiGroups().find((group) => group.id === 'cps')!;
+    expect(subgroupFieldIds(cps, 'cps-dmr')).toEqual(CPS_DMR_FIELDS);
+    for (const id of CPS_DMR_FIELDS) {
+      const ui = fieldById.get(id)?.ui;
+      expect(ui?.group, id).toBe('cps');
+      expect(ui?.subgroup, id).toBe('cps-dmr');
       expect(ui?.menu, id).toBeUndefined();
     }
   });
