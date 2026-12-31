@@ -361,7 +361,7 @@
           },
           "ui": {
             "group": "display",
-            "label": "Power-On Display",
+            "label": "Start Display",
             "widget": "select",
             "writable": false,
             "description": "What the radio shows when it powers on.",
@@ -690,7 +690,7 @@
           },
           "ui": {
             "group": "display",
-            "label": "Backlight Brightness",
+            "label": "Back Light",
             "widget": "integer",
             "writable": false,
             "storageOffset": 1,
@@ -724,7 +724,7 @@
           },
           "ui": {
             "group": "display",
-            "label": "Backlight Duration",
+            "label": "Light Time",
             "widget": "select",
             "writable": false,
             "description": "How long the backlight stays on after activity.",
@@ -763,10 +763,10 @@
             "writable": false,
             "description": "How long the menu stays open with no keypress before it closes.",
             "menu": {
-              "number": 14,
+              "number": 15,
               "code": "6-1-3 Display Func"
             },
-            "order": 140
+            "order": 150
           }
         },
         {
@@ -811,10 +811,10 @@
             "writable": false,
             "description": "Order of year, month, and day on the standby clock.",
             "menu": {
-              "number": 15,
-              "code": "6-1-3 Display Func → Time Set"
+              "number": 16,
+              "code": "6-1-3 Display Func › Time Set"
             },
-            "order": 151
+            "order": 161
           }
         },
         {
@@ -838,10 +838,10 @@
             "writable": false,
             "description": "Shows date and time on the idle screen.",
             "menu": {
-              "number": 15,
-              "code": "6-1-3 Display Func → Time Set"
+              "number": 16,
+              "code": "6-1-3 Display Func › Time Set"
             },
-            "order": 150
+            "order": 160
           }
         },
         {
@@ -869,7 +869,7 @@
           },
           "ui": {
             "group": "display",
-            "label": "Active / Call Font Color",
+            "label": "CallSign Color",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
@@ -904,13 +904,16 @@
             ]
           },
           "ui": {
-            "group": "cps",
-            "subgroup": "cps-display",
-            "label": "Standby Font Color",
+            "group": "display",
+            "label": "CHG Font Color",
             "widget": "select",
             "writable": false,
-            "description": "CPS-only (no on-radio menu).",
-            "order": 20
+            "description": "Display color for this element.",
+            "order": 50,
+            "menu": {
+              "number": 5,
+              "code": "6-1-3 Display Func"
+            }
           }
         },
         {
@@ -947,15 +950,15 @@
           },
           "ui": {
             "group": "display",
-            "label": "Channel A Color",
+            "label": "CH Color A",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
             "menu": {
-              "number": 5,
+              "number": 6,
               "code": "6-1-3 Display Func"
             },
-            "order": 50
+            "order": 60
           }
         },
         {
@@ -983,15 +986,15 @@
           },
           "ui": {
             "group": "display",
-            "label": "Channel B Color",
+            "label": "CH Color B",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
             "menu": {
-              "number": 6,
+              "number": 7,
               "code": "6-1-3 Display Func"
             },
-            "order": 60
+            "order": 70
           }
         },
         {
@@ -1019,15 +1022,15 @@
           },
           "ui": {
             "group": "display",
-            "label": "Zone A Color",
+            "label": "Zone Color A",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
             "menu": {
-              "number": 7,
+              "number": 8,
               "code": "6-1-3 Display Func"
             },
-            "order": 70
+            "order": 80
           }
         },
         {
@@ -1055,15 +1058,15 @@
           },
           "ui": {
             "group": "display",
-            "label": "Zone B Color",
+            "label": "Zone Color B",
             "widget": "select",
             "writable": false,
             "description": "Display color for this element.",
             "menu": {
-              "number": 8,
+              "number": 9,
               "code": "6-1-3 Display Func"
             },
-            "order": 80
+            "order": 90
           }
         },
         {
@@ -1388,10 +1391,10 @@
             "writable": false,
             "description": "Whether the radio watches one or both bands. Raw 1 = Double Wait and raw 2 = Single Wait (CHIRP/qdmr). verify.",
             "menu": {
-              "number": 10,
+              "number": 11,
               "code": "6-1-3 Display Func"
             },
-            "order": 100
+            "order": 110
           }
         },
         {
@@ -1412,7 +1415,7 @@
             "widget": "select",
             "writable": false,
             "description": "CPS-only (no on-radio menu).",
-            "order": 40
+            "order": 50
           }
         },
         {
@@ -1427,16 +1430,13 @@
             ]
           },
           "ui": {
-            "group": "display",
+            "group": "cps",
             "label": "Band B Display",
             "widget": "select",
             "writable": false,
             "description": "What Band B shows on screen. Which bit is band B vs A is verify on hardware.",
-            "menu": {
-              "number": 9,
-              "code": "6-1-3 Display Func"
-            },
-            "order": 93
+            "order": 30,
+            "subgroup": "cps-display"
           }
         },
         {
@@ -1451,16 +1451,13 @@
             ]
           },
           "ui": {
-            "group": "display",
+            "group": "cps",
             "label": "Band A Display",
             "widget": "select",
             "writable": false,
             "description": "What Band A shows on screen. Which bit is band A vs B is verify on hardware.",
-            "menu": {
-              "number": 9,
-              "code": "6-1-3 Display Func"
-            },
-            "order": 92
+            "order": 20,
+            "subgroup": "cps-display"
           }
         },
         {
@@ -1476,15 +1473,15 @@
           },
           "ui": {
             "group": "display",
-            "label": "Band B Mode",
+            "label": "CH Mode Display B",
             "widget": "select",
             "writable": false,
             "description": "Whether Band B is in channel or VFO mode.",
             "menu": {
-              "number": 9,
+              "number": 10,
               "code": "6-1-3 Display Func"
             },
-            "order": 91
+            "order": 101
           }
         },
         {
@@ -1500,15 +1497,15 @@
           },
           "ui": {
             "group": "display",
-            "label": "Band A Mode",
+            "label": "CH Mode Display A",
             "widget": "select",
             "writable": false,
             "description": "Whether Band A is in channel or VFO mode.",
             "menu": {
-              "number": 9,
+              "number": 10,
               "code": "6-1-3 Display Func"
             },
-            "order": 90
+            "order": 100
           }
         },
         {
@@ -1525,7 +1522,7 @@
             "widget": "switch",
             "writable": false,
             "description": "CPS-only (no on-radio menu).",
-            "order": 30
+            "order": 40
           }
         },
         {
@@ -2348,15 +2345,15 @@
           },
           "ui": {
             "group": "display",
-            "label": "Disable LEDs",
+            "label": "LED Indicator",
             "widget": "switch",
             "writable": false,
             "description": "Turns off indicator LEDs.",
             "menu": {
-              "number": 13,
+              "number": 14,
               "code": "6-1-3 Display Func"
             },
-            "order": 130
+            "order": 140
           }
         },
         {

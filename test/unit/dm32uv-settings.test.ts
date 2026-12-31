@@ -40,7 +40,6 @@ const KEY_FUNCTION_VOLT = 2;
 // Backlight duration labels: CHIRP/qdmr agree (12 values, 0 = Always On); verify on hardware.
 
 const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
-  { id: 'powerOnDisplay', number: 3, code: '6-1-3 Display Func' },
   { id: 'autoPowerOff', number: 1, code: '6-1-4 Other Func' },
   { id: 'radioSilent', number: 1, code: '6-1-1 Voice Func' },
   { id: 'keyTone', number: 3, code: '6-1-1 Voice Func' },
@@ -64,19 +63,20 @@ const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
   { id: 'p2Long', number: 9, code: '6-1-2 Key Functions' },
   { id: 'backlightBrightness', number: 1, code: '6-1-3 Display Func' },
   { id: 'backlightDuration', number: 2, code: '6-1-3 Display Func' },
-  { id: 'menuExitTime', number: 14, code: '6-1-3 Display Func' },
-  { id: 'dateFormat', number: 15, code: '6-1-3 Display Func → Time Set' },
-  { id: 'showClock', number: 15, code: '6-1-3 Display Func → Time Set' },
+  { id: 'powerOnDisplay', number: 3, code: '6-1-3 Display Func' },
   { id: 'callFontColor', number: 4, code: '6-1-3 Display Func' },
-  { id: 'channelAColor', number: 5, code: '6-1-3 Display Func' },
-  { id: 'channelBColor', number: 6, code: '6-1-3 Display Func' },
-  { id: 'zoneAColor', number: 7, code: '6-1-3 Display Func' },
-  { id: 'zoneBColor', number: 8, code: '6-1-3 Display Func' },
-  { id: 'dualWatch', number: 10, code: '6-1-3 Display Func' },
-  { id: 'displayModeB', number: 9, code: '6-1-3 Display Func' },
-  { id: 'displayModeA', number: 9, code: '6-1-3 Display Func' },
-  { id: 'vfoModeB', number: 9, code: '6-1-3 Display Func' },
-  { id: 'vfoModeA', number: 9, code: '6-1-3 Display Func' },
+  { id: 'standbyFontColor', number: 5, code: '6-1-3 Display Func' },
+  { id: 'channelAColor', number: 6, code: '6-1-3 Display Func' },
+  { id: 'channelBColor', number: 7, code: '6-1-3 Display Func' },
+  { id: 'zoneAColor', number: 8, code: '6-1-3 Display Func' },
+  { id: 'zoneBColor', number: 9, code: '6-1-3 Display Func' },
+  { id: 'vfoModeA', number: 10, code: '6-1-3 Display Func' },
+  { id: 'vfoModeB', number: 10, code: '6-1-3 Display Func' },
+  { id: 'dualWatch', number: 11, code: '6-1-3 Display Func' },
+  { id: 'disableLeds', number: 14, code: '6-1-3 Display Func' },
+  { id: 'menuExitTime', number: 15, code: '6-1-3 Display Func' },
+  { id: 'showClock', number: 16, code: '6-1-3 Display Func › Time Set' },
+  { id: 'dateFormat', number: 16, code: '6-1-3 Display Func › Time Set' },
   { id: 'gnssEnabled', number: 1, code: '9 GPS' },
   { id: 'gnssMode', number: 5, code: '9 GPS' },
   { id: 'positionFormat', number: 4, code: '9 GPS' },
@@ -90,7 +90,6 @@ const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
   { id: 'voxDelay', number: 5, code: '6-1-4 Other Func' },
   { id: 'powerSave', number: 10, code: '6-1-4 Other Func' },
   { id: 'weatherAlarm', number: 13, code: '6-1-4 Other Func' },
-  { id: 'disableLeds', number: 13, code: '6-1-3 Display Func' },
   { id: 'tbstFrequency', number: 14, code: '6-1-4 Other Func' },
   { id: 'steMode', number: 15, code: '6-1-4 Other Func' },
   { id: 'analogMicGain', number: 7, code: '6-1-4 Other Func' },
@@ -104,7 +103,6 @@ const CPS_ONLY = [
   'powerOnLine2',
   'allowMcuReset',
   'showVolumeChange',
-  'standbyFontColor',
   'disableVfoMode',
   'mainBand',
   'distanceUnit',
@@ -119,8 +117,34 @@ const CPS_ONLY = [
 ];
 
 /** On-radio menu items (fields with ui.menu) after Bryan hand-check menu fixes. */
-const ON_RADIO_MENU_FIELD_COUNT = 57;
-const CPS_ONLY_FIELD_COUNT = 16;
+const ON_RADIO_MENU_FIELD_COUNT = 56;
+const CPS_ONLY_FIELD_COUNT = 15;
+const SETTINGS_WITHOUT_MENU_COUNT = 17;
+
+const DISPLAY_FUNC_MENU: Array<{
+  id: string;
+  item: number;
+  label: string;
+  order: number;
+  subgroup?: string;
+}> = [
+  { id: 'backlightBrightness', item: 1, label: 'Back Light', order: 10 },
+  { id: 'backlightDuration', item: 2, label: 'Light Time', order: 20 },
+  { id: 'powerOnDisplay', item: 3, label: 'Start Display', order: 30 },
+  { id: 'callFontColor', item: 4, label: 'CallSign Color', order: 40 },
+  { id: 'standbyFontColor', item: 5, label: 'CHG Font Color', order: 50 },
+  { id: 'channelAColor', item: 6, label: 'CH Color A', order: 60 },
+  { id: 'channelBColor', item: 7, label: 'CH Color B', order: 70 },
+  { id: 'zoneAColor', item: 8, label: 'Zone Color A', order: 80 },
+  { id: 'zoneBColor', item: 9, label: 'Zone Color B', order: 90 },
+  { id: 'vfoModeA', item: 10, label: 'CH Mode Display A', order: 100 },
+  { id: 'vfoModeB', item: 10, label: 'CH Mode Display B', order: 101 },
+  { id: 'dualWatch', item: 11, label: 'Dual Watch', order: 110 },
+  { id: 'disableLeds', item: 14, label: 'LED Indicator', order: 140 },
+  { id: 'menuExitTime', item: 15, label: 'Menu Exit Time', order: 150 },
+  { id: 'showClock', item: 16, label: 'Standby Clock', order: 160, subgroup: 'time-set' },
+  { id: 'dateFormat', item: 16, label: 'Date Format', order: 161, subgroup: 'time-set' },
+];
 
 const VOICE_MENU_ITEM_ORDER = [
   'radioSilent',
@@ -240,19 +264,20 @@ const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
   backlightDuration: { group: 'display', order: 20 },
   powerOnDisplay: { group: 'display', order: 30 },
   callFontColor: { group: 'display', order: 40 },
-  channelAColor: { group: 'display', order: 50 },
-  channelBColor: { group: 'display', order: 60 },
-  zoneAColor: { group: 'display', order: 70 },
-  zoneBColor: { group: 'display', order: 80 },
-  vfoModeA: { group: 'display', order: 90 },
-  vfoModeB: { group: 'display', order: 91 },
-  displayModeA: { group: 'display', order: 92 },
-  displayModeB: { group: 'display', order: 93 },
-  dualWatch: { group: 'display', order: 100 },
-  disableLeds: { group: 'display', order: 130 },
-  menuExitTime: { group: 'display', order: 140 },
-  showClock: { group: 'display', subgroup: 'time-set', order: 150 },
-  dateFormat: { group: 'display', subgroup: 'time-set', order: 151 },
+  standbyFontColor: { group: 'display', order: 50 },
+  channelAColor: { group: 'display', order: 60 },
+  channelBColor: { group: 'display', order: 70 },
+  zoneAColor: { group: 'display', order: 80 },
+  zoneBColor: { group: 'display', order: 90 },
+  vfoModeA: { group: 'display', order: 100 },
+  vfoModeB: { group: 'display', order: 101 },
+  dualWatch: { group: 'display', order: 110 },
+  disableLeds: { group: 'display', order: 140 },
+  menuExitTime: { group: 'display', order: 150 },
+  showClock: { group: 'display', subgroup: 'time-set', order: 160 },
+  dateFormat: { group: 'display', subgroup: 'time-set', order: 161 },
+  displayModeA: { group: 'cps', subgroup: 'cps-display', order: 20 },
+  displayModeB: { group: 'cps', subgroup: 'cps-display', order: 30 },
   autoPowerOff: { group: 'other', order: 10 },
   txTimeout: { group: 'other', order: 20 },
   totPreAlert: { group: 'other', order: 30 },
@@ -279,9 +304,8 @@ const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
   knobLock: { group: 'cps', subgroup: 'cps-keys', order: 10 },
   sideKeyLock: { group: 'cps', subgroup: 'cps-keys', order: 20 },
   showVolumeChange: { group: 'cps', subgroup: 'cps-display', order: 10 },
-  standbyFontColor: { group: 'cps', subgroup: 'cps-display', order: 20 },
-  disableVfoMode: { group: 'cps', subgroup: 'cps-display', order: 30 },
-  mainBand: { group: 'cps', subgroup: 'cps-display', order: 40 },
+  disableVfoMode: { group: 'cps', subgroup: 'cps-display', order: 40 },
+  mainBand: { group: 'cps', subgroup: 'cps-display', order: 50 },
   distanceUnit: { group: 'cps', subgroup: 'cps-gps', order: 10 },
   speedUnit: { group: 'cps', subgroup: 'cps-gps', order: 20 },
   gpsReportInterval: { group: 'cps', subgroup: 'cps-gps', order: 30 },
@@ -296,14 +320,13 @@ const SETTINGS_UI_DISPLAY_TOP_LEVEL: string[] = [
   'backlightDuration',
   'powerOnDisplay',
   'callFontColor',
+  'standbyFontColor',
   'channelAColor',
   'channelBColor',
   'zoneAColor',
   'zoneBColor',
   'vfoModeA',
   'vfoModeB',
-  'displayModeA',
-  'displayModeB',
   'dualWatch',
   'disableLeds',
   'menuExitTime',
@@ -312,7 +335,7 @@ const SETTINGS_UI_DISPLAY_TOP_LEVEL: string[] = [
 const SETTINGS_UI_CPS_SUBGROUPS: Record<string, string[]> = {
   'cps-startup': ['powerOnLine1', 'powerOnLine2', 'allowMcuReset'],
   'cps-keys': ['knobLock', 'sideKeyLock'],
-  'cps-display': ['showVolumeChange', 'standbyFontColor', 'disableVfoMode', 'mainBand'],
+  'cps-display': ['showVolumeChange', 'displayModeA', 'displayModeB', 'disableVfoMode', 'mainBand'],
   'cps-gps': ['distanceUnit', 'speedUnit', 'gpsReportInterval'],
   'cps-aprs': ['aprsFixedLat', 'aprsFixedLatDir', 'aprsFixedLon', 'aprsFixedLonDir'],
 };
@@ -718,7 +741,12 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
 
     expect(ON_RADIO_MENU.length).toBe(ON_RADIO_MENU_FIELD_COUNT);
     expect(CPS_ONLY.length).toBe(CPS_ONLY_FIELD_COUNT);
-    expect(ON_RADIO_MENU_FIELD_COUNT + CPS_ONLY_FIELD_COUNT).toBe(73);
+    expect(ON_RADIO_MENU_FIELD_COUNT + SETTINGS_WITHOUT_MENU_COUNT).toBe(73);
+    const withoutMenu = fields.filter((field) => !field.ui?.menu).map((field) => field.id);
+    expect(withoutMenu).toHaveLength(SETTINGS_WITHOUT_MENU_COUNT);
+    expect(withoutMenu).toEqual(
+      expect.arrayContaining(['displayModeA', 'displayModeB', ...CPS_ONLY]),
+    );
     expect(fieldById.has('longPressTime')).toBe(false);
   });
 
@@ -754,6 +782,41 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       expect(ui?.description ?? '', id).not.toContain('Radio menu: 6-1-2 Key Functions');
     }
     expect(fieldById.get('autoLockDelay')?.ui?.description).toContain('verify');
+  });
+
+  it('maps 6-1-3 Display Func menu items per Bryan on-radio hand check', () => {
+    const fieldById = new Map(
+      settingsStruct()
+        .fields.filter((field) => !field.reserved)
+        .map((field) => [field.id, field]),
+    );
+    const topIds = DISPLAY_FUNC_MENU.filter((entry) => !entry.subgroup).map((entry) => entry.id);
+    const display = settingsUiGroups().find((group) => group.id === 'display')!;
+    expect(topLevelFieldIds(display)).toEqual(topIds);
+    expect(subgroupFieldIds(display, 'time-set')).toEqual(['showClock', 'dateFormat']);
+
+    const timeSetCode = '6-1-3 Display Func › Time Set';
+    for (const { id, item, label, order, subgroup } of DISPLAY_FUNC_MENU) {
+      const ui = fieldById.get(id)?.ui;
+      expect(ui?.group, id).toBe('display');
+      expect(ui?.label, id).toBe(label);
+      expect(ui?.order, id).toBe(order);
+      expect(ui?.menu?.number, id).toBe(item);
+      expect(ui?.menu?.code, id).toBe(subgroup ? timeSetCode : '6-1-3 Display Func');
+      if (subgroup) {
+        expect(ui?.subgroup, id).toBe(subgroup);
+      } else {
+        expect(ui?.subgroup, id).toBeUndefined();
+      }
+    }
+    expect(fieldById.get('standbyFontColor')?.ui?.description).not.toContain('CPS-only');
+
+    for (const id of ['displayModeA', 'displayModeB'] as const) {
+      const ui = fieldById.get(id)?.ui;
+      expect(ui?.group, id).toBe('cps');
+      expect(ui?.subgroup, id).toBe('cps-display');
+      expect(ui?.menu, id).toBeUndefined();
+    }
   });
 
   it('labels every MIT key-function code and decodes it at each key byte', () => {
