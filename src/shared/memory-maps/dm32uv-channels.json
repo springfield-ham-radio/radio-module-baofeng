@@ -1496,7 +1496,7 @@
             "label": "Key Lock",
             "widget": "select",
             "writable": false,
-            "description": "Whether the keypad lock is manual or automatic."
+            "description": "Whether the keypad lock is manual or automatic. Radio menu: 6-1-2 Key Functions."
           }
         },
         {
@@ -1514,7 +1514,7 @@
             "widget": "integer",
             "writable": false,
             "unit": "s",
-            "description": "Seconds of idle time before auto lock engages. 0 means off."
+            "description": "Seconds of idle time before the keypad locks automatically. 0 means off; the radio's menu offers 5 to 60 seconds. Radio menu: 6-1-2 Key Functions (Delay Time)."
           }
         },
         {
@@ -2352,7 +2352,7 @@
           "value": {
             "kind": "integer",
             "min": 0,
-            "max": 255,
+            "max": 7650,
             "scale": 30
           },
           "ui": {
