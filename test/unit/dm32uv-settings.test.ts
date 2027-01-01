@@ -143,8 +143,8 @@ const DISPLAY_FUNC_MENU: Array<{
   { id: 'dualWatch', item: 11, label: 'Dual Watch', order: 110 },
   { id: 'disableLeds', item: 14, label: 'LED Indicator', order: 140 },
   { id: 'menuExitTime', item: 15, label: 'Menu Exit Time', order: 150 },
-  { id: 'showClock', item: 16, label: 'Standby Clock', order: 160, subgroup: 'time-set' },
-  { id: 'dateFormat', item: 16, label: 'Date Format', order: 161, subgroup: 'time-set' },
+  { id: 'showClock', item: 16, label: 'Standby Clock', order: 160 },
+  { id: 'dateFormat', item: 16, label: 'Date Format', order: 161 },
 ];
 
 const APRS_MENU: Array<{ id: string; item: number; label: string; order: number }> = [
@@ -366,8 +366,8 @@ const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
   dualWatch: { group: 'display', order: 110 },
   disableLeds: { group: 'display', order: 140 },
   menuExitTime: { group: 'display', order: 150 },
-  showClock: { group: 'display', subgroup: 'time-set', order: 160 },
-  dateFormat: { group: 'display', subgroup: 'time-set', order: 161 },
+  showClock: { group: 'display', order: 160 },
+  dateFormat: { group: 'display', order: 161 },
   displayModeA: { group: 'cps', subgroup: 'cps-display', order: 20 },
   displayModeB: { group: 'cps', subgroup: 'cps-display', order: 30 },
   autoPowerOff: { group: 'other', order: 10 },
@@ -422,6 +422,8 @@ const SETTINGS_UI_DISPLAY_TOP_LEVEL: string[] = [
   'dualWatch',
   'disableLeds',
   'menuExitTime',
+  'showClock',
+  'dateFormat',
 ];
 
 const SETTINGS_UI_CPS_SUBGROUPS: Record<string, string[]> = {
@@ -749,13 +751,10 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     );
 
     expect(memoryMap.groups?.map((group) => group.id)).toEqual([...SETTINGS_UI_GROUP_IDS]);
-    expect(memoryMap.groups?.find((group) => group.id === 'display')?.groups?.map((sub) => sub.id)).toEqual([
-      'time-set',
-    ]);
+    expect(memoryMap.groups?.find((group) => group.id === 'display')?.groups).toBeUndefined();
     const cpsGroup = memoryMap.groups?.find((group) => group.id === 'cps');
-    expect(cpsGroup?.description).toBe(
-      'Set with the programming software; the radio has no menu for these.',
-    );
+    expect(cpsGroup?.label).toBe(CPS_NO_MENU_LABEL);
+    expect(cpsGroup?.description).toBe(CPS_NO_MENU_DESCRIPTION);
     expect(cpsGroup?.groups?.map((subgroup) => subgroup.id)).toEqual([
       'cps-startup',
       'cps-keys',
@@ -786,7 +785,6 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
 
     const display = uiGroups.find((entry) => entry.id === 'display')!;
     expect(topLevelFieldIds(display)).toEqual(SETTINGS_UI_DISPLAY_TOP_LEVEL);
-    expect(subgroupFieldIds(display, 'time-set')).toEqual(['showClock', 'dateFormat']);
 
     for (const groupId of ['voice', 'keys', 'other', 'gps', 'aprs'] as const) {
       const group = uiGroups.find((entry) => entry.id === groupId)!;
@@ -815,7 +813,8 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     const withMenu = fields.filter((field) => field.ui?.menu).map((field) => field.id);
     expect(withMenu.sort()).toEqual(ON_RADIO_MENU.map((entry) => entry.id).sort());
 
-    const cpsOnly = fields.filter((field) => field.ui?.description?.includes('CPS-only (no on-radio menu).'));
+    const cpsOnly = fields.filter((field) => CPS_ONLY.includes(field.id));
+    expect(cpsOnly.every((field) => field.ui?.group === 'cps' && !field.ui?.menu)).toBe(true);
     expect(cpsOnly.map((field) => field.id).sort()).toEqual([...CPS_ONLY].sort());
 
     expect(ON_RADIO_MENU.length).toBe(ON_RADIO_MENU_FIELD_COUNT);
@@ -844,10 +843,7 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       expect(ui?.menu?.code, id).toBe('6-1-1 Voice Func');
     }
     expect(fieldById.get('bootTone')?.ui?.label).toBe('StartUp Sound');
-    expect(fieldById.get('bootTone')?.ui?.description).toContain(BOOT_VOICE_VERIFY);
-    expect(fieldById.get('bootTone')?.ui?.description).not.toContain('CPS-only');
-    expect(fieldById.get('voicePrompt')?.ui?.description).toContain(BOOT_VOICE_VERIFY);
-    expect(fieldById.get('voicePrompt')?.ui?.description).not.toContain('CPS-only');
+    expect(fieldById.get('voicePrompt')?.ui?.description ?? '').not.toMatch(INTERNAL_DESCRIPTION_RE);
 
     const keys = settingsUiGroups().find((group) => group.id === 'keys')!;
     expect(keys.fields.map((field) => field.fieldId)).toEqual(KEYS_MENU_LAYOUT.map((entry) => entry.id));
@@ -860,7 +856,7 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       expect(ui?.description ?? '', id).not.toContain('CPS-only');
       expect(ui?.description ?? '', id).not.toContain('Radio menu: 6-1-2 Key Functions');
     }
-    expect(fieldById.get('autoLockDelay')?.ui?.description).toContain('verify');
+    expect(fieldById.get('autoLockDelay')?.ui?.description ?? '').not.toMatch(INTERNAL_DESCRIPTION_RE);
   });
 
   it('maps 6-1-3 Display Func menu items per Bryan on-radio hand check', () => {
@@ -869,24 +865,20 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
         .fields.filter((field) => !field.reserved)
         .map((field) => [field.id, field]),
     );
-    const topIds = DISPLAY_FUNC_MENU.filter((entry) => !entry.subgroup).map((entry) => entry.id);
     const display = settingsUiGroups().find((group) => group.id === 'display')!;
-    expect(topLevelFieldIds(display)).toEqual(topIds);
-    expect(subgroupFieldIds(display, 'time-set')).toEqual(['showClock', 'dateFormat']);
+    expect(topLevelFieldIds(display)).toEqual(DISPLAY_FUNC_MENU.map((entry) => entry.id));
 
     const timeSetCode = '6-1-3 Display Func › Time Set';
-    for (const { id, item, label, order, subgroup } of DISPLAY_FUNC_MENU) {
+    for (const { id, item, label, order } of DISPLAY_FUNC_MENU) {
       const ui = fieldById.get(id)?.ui;
       expect(ui?.group, id).toBe('display');
       expect(ui?.label, id).toBe(label);
       expect(ui?.order, id).toBe(order);
       expect(ui?.menu?.number, id).toBe(item);
-      expect(ui?.menu?.code, id).toBe(subgroup ? timeSetCode : '6-1-3 Display Func');
-      if (subgroup) {
-        expect(ui?.subgroup, id).toBe(subgroup);
-      } else {
-        expect(ui?.subgroup, id).toBeUndefined();
-      }
+      expect(ui?.menu?.code, id).toBe(
+        item === 16 && (id === 'showClock' || id === 'dateFormat') ? timeSetCode : '6-1-3 Display Func',
+      );
+      expect(ui?.subgroup, id).toBeUndefined();
     }
     expect(fieldById.get('standbyFontColor')?.ui?.description).not.toContain('CPS-only');
 

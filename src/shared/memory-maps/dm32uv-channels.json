@@ -9,38 +9,142 @@
   "groups": [
     {
       "id": "voice",
-      "label": "6-1-1 Voice Func"
+      "label": "6-1-1 Voice Func",
+      "layout": "menu",
+      "menuItems": [
+        {
+          "number": 11,
+          "label": "Ana Roger",
+          "placeholder": "notDecoded"
+        }
+      ]
     },
     {
       "id": "keys",
-      "label": "6-1-2 Key Functions"
+      "label": "6-1-2 Key Functions",
+      "layout": "menu",
+      "menuItems": [
+        {
+          "number": 1,
+          "label": "Key Lock"
+        },
+        {
+          "number": 10,
+          "label": "Long Press Time",
+          "placeholder": "notDecoded"
+        }
+      ]
     },
     {
       "id": "display",
       "label": "6-1-3 Display Func",
-      "groups": [
+      "layout": "menu",
+      "menuItems": [
         {
-          "id": "time-set",
+          "number": 10,
+          "label": "CH Mode Display"
+        },
+        {
+          "number": 12,
+          "label": "Language",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 13,
+          "label": "Display DIR",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 16,
           "label": "Time Set"
         }
       ]
     },
     {
       "id": "other",
-      "label": "6-1-4 Other Func"
+      "label": "6-1-4 Other Func",
+      "layout": "menu",
+      "menuItems": [
+        {
+          "number": 6,
+          "label": "Talk Around",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 9,
+          "label": "Freq Step",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 11,
+          "label": "FM Radio",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 12,
+          "label": "FM Radio Moni",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 16,
+          "label": "Ana SQL Level",
+          "placeholder": "notDecoded"
+        }
+      ]
     },
     {
       "id": "gps",
-      "label": "9 GNSS"
+      "label": "9 GNSS",
+      "layout": "menu",
+      "menuItems": [
+        {
+          "number": 2,
+          "label": "GNSS Info",
+          "placeholder": "noSetting"
+        }
+      ]
     },
     {
       "id": "aprs",
-      "label": "10 APRS"
+      "label": "10 APRS",
+      "layout": "menu",
+      "menuItems": [
+        {
+          "number": 1,
+          "label": "APRS On/Off",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 2,
+          "label": "Upload ID",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 3,
+          "label": "Upload Type",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 4,
+          "label": "Report Channel",
+          "placeholder": "notDecoded"
+        },
+        {
+          "number": 6,
+          "label": "APRS Info",
+          "placeholder": "noSetting"
+        },
+        {
+          "number": 8,
+          "label": "Delete All",
+          "placeholder": "noSetting"
+        }
+      ]
     },
     {
       "id": "cps",
-      "label": "Programming software only",
-      "description": "Set with the programming software; the radio has no menu for these.",
+      "label": "No radio menu",
+      "description": "These settings have no menu on the radio. They are set with the programming software.",
       "groups": [
         {
           "id": "cps-startup",
@@ -809,7 +913,6 @@
           },
           "ui": {
             "group": "display",
-            "subgroup": "time-set",
             "label": "Date Format",
             "widget": "select",
             "writable": false,
@@ -836,7 +939,6 @@
           },
           "ui": {
             "group": "display",
-            "subgroup": "time-set",
             "label": "Standby Clock",
             "widget": "switch",
             "writable": false,
