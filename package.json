@@ -66,7 +66,7 @@
     "@semantic-release/npm": "13.2.0",
     "@springfield/ham-radio-api": "18.16.0",
     "@springfield/ham-radio-registry": "^2.4.1",
-    "@springfield/ham-radio-utils": "^4.31.0",
+    "@springfield/ham-radio-utils": "4.32.0",
     "@types/node": "26.6.12",
     "husky": "9.1.7",
     "loglayer": "^9.4.0",
