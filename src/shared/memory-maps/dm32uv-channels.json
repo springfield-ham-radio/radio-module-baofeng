@@ -1602,17 +1602,14 @@
             "max": 60
           },
           "ui": {
-            "group": "keys",
+            "group": "cps",
+            "subgroup": "cps-keys",
             "label": "Delay Time",
             "widget": "integer",
             "writable": false,
             "unit": "s",
             "description": "Seconds of idle time before the keypad locks automatically. 0 means off; the radio's menu offers 5 to 60 seconds. verify.",
-            "order": 11,
-            "menu": {
-              "number": 1,
-              "code": "6-1-2 Key Functions › Key Lock"
-            }
+            "order": 30
           }
         },
         {

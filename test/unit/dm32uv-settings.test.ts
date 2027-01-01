@@ -52,7 +52,6 @@ const ON_RADIO_MENU: Array<{ id: string; number: number; code: string }> = [
   { id: 'voicePrompt', number: 10, code: '6-1-1 Voice Func' },
   { id: 'lowBatteryTone', number: 2, code: '6-1-1 Voice Func' },
   { id: 'keyLockMode', number: 1, code: '6-1-2 Key Functions' },
-  { id: 'autoLockDelay', number: 1, code: '6-1-2 Key Functions › Key Lock' },
   { id: 'sk1Short', number: 2, code: '6-1-2 Key Functions' },
   { id: 'sk1Long', number: 3, code: '6-1-2 Key Functions' },
   { id: 'sk2Short', number: 4, code: '6-1-2 Key Functions' },
@@ -116,9 +115,9 @@ const CPS_ONLY = [
 /** On-radio menu items (fields with ui.menu) after Bryan hand-check menu fixes. */
 const CPS_DMR_FIELDS = ['smsFormat', 'privateCallMatch', 'groupCallMatch'];
 
-const ON_RADIO_MENU_FIELD_COUNT = 53;
+const ON_RADIO_MENU_FIELD_COUNT = 52;
 const CPS_ONLY_FIELD_COUNT = 15;
-const SETTINGS_WITHOUT_MENU_COUNT = 20;
+const SETTINGS_WITHOUT_MENU_COUNT = 21;
 
 const DISPLAY_FUNC_MENU: Array<{
   id: string;
@@ -192,13 +191,6 @@ const KEYS_MENU_LAYOUT: Array<{
   order: number;
 }> = [
   { id: 'keyLockMode', label: 'Key Lock', number: 1, code: '6-1-2 Key Functions', order: 10 },
-  {
-    id: 'autoLockDelay',
-    label: 'Delay Time',
-    number: 1,
-    code: '6-1-2 Key Functions › Key Lock',
-    order: 11,
-  },
   { id: 'sk1Short', label: 'Press SK1 Short', number: 2, code: '6-1-2 Key Functions', order: 20 },
   { id: 'sk1Long', label: 'Press SK1 Long', number: 3, code: '6-1-2 Key Functions', order: 30 },
   { id: 'sk2Short', label: 'Press SK2 Short', number: 4, code: '6-1-2 Key Functions', order: 40 },
@@ -276,7 +268,7 @@ const SETTINGS_UI_LAYOUT: Record<string, SettingsUiSpec> = {
   bootTone: { group: 'voice', order: 90 },
   voicePrompt: { group: 'voice', order: 100 },
   keyLockMode: { group: 'keys', order: 10 },
-  autoLockDelay: { group: 'keys', order: 11 },
+  autoLockDelay: { group: 'cps', subgroup: 'cps-keys', order: 30 },
   sk1Short: { group: 'keys', order: 20 },
   sk1Long: { group: 'keys', order: 30 },
   sk2Short: { group: 'keys', order: 40 },
@@ -359,7 +351,7 @@ const SETTINGS_UI_DISPLAY_TOP_LEVEL: string[] = [
 
 const SETTINGS_UI_CPS_SUBGROUPS: Record<string, string[]> = {
   'cps-startup': ['powerOnLine1', 'powerOnLine2', 'allowMcuReset'],
-  'cps-keys': ['knobLock', 'sideKeyLock'],
+  'cps-keys': ['knobLock', 'sideKeyLock', 'autoLockDelay'],
   'cps-display': ['showVolumeChange', 'displayModeA', 'displayModeB', 'disableVfoMode', 'mainBand'],
   'cps-gps': ['distanceUnit', 'speedUnit', 'gpsReportInterval'],
   'cps-aprs': ['aprsFixedLat', 'aprsFixedLatDir', 'aprsFixedLon', 'aprsFixedLonDir'],
@@ -757,7 +749,7 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     const withoutMenu = fields.filter((field) => !field.ui?.menu).map((field) => field.id);
     expect(withoutMenu).toHaveLength(SETTINGS_WITHOUT_MENU_COUNT);
     expect(withoutMenu.sort()).toEqual(
-      [...CPS_ONLY, 'displayModeA', 'displayModeB', ...CPS_DMR_FIELDS].sort(),
+      [...CPS_ONLY, 'autoLockDelay', 'displayModeA', 'displayModeB', ...CPS_DMR_FIELDS].sort(),
     );
     expect(fieldById.has('longPressTime')).toBe(false);
   });
@@ -793,7 +785,13 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
       expect(ui?.description ?? '', id).not.toContain('CPS-only');
       expect(ui?.description ?? '', id).not.toContain('Radio menu: 6-1-2 Key Functions');
     }
-    expect(fieldById.get('autoLockDelay')?.ui?.description).toContain('verify');
+    const delay = fieldById.get('autoLockDelay')?.ui;
+    expect(delay?.group).toBe('cps');
+    expect(delay?.subgroup).toBe('cps-keys');
+    expect(delay?.menu).toBeUndefined();
+    expect(delay?.label).toBe('Delay Time');
+    expect(delay?.description).toContain('verify');
+    expect(delay?.description ?? '').not.toMatch(/Key Lock/i);
   });
 
   it('maps 6-1-3 Display Func menu items per Bryan on-radio hand check', () => {
