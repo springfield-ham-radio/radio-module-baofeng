@@ -93,7 +93,7 @@ describe('packRadioModuleReleases', () => {
   it('skips radios whose config version is already on a release asset', () => {
     const result = packRadioModuleReleases(rootDirectory, {
       releaseVersion: '3.7.2',
-      publishedVersionsByModel: { 'baofeng-uv5r': '3.8.1', 'baofeng-dm32uv': '1.0.0' },
+      publishedVersionsByModel: { 'baofeng-uv5r': '3.8.1', 'baofeng-dm32uv': '1.2.0' },
     });
 
     expect(result.zips).toHaveLength(0);
@@ -151,7 +151,7 @@ describe('packRadioModuleReleases', () => {
     });
 
     expect(result.zips.map((zip) => zip.zipName).sort()).toEqual(
-      ['radio-module-baofeng-dm32uv-1.0.0.zip', 'radio-module-baofeng-uv5r-3.8.1.zip'].sort(),
+      ['radio-module-baofeng-dm32uv-1.2.0.zip', 'radio-module-baofeng-uv5r-3.8.1.zip'].sort(),
     );
     const uv5rCatalog = result.catalogEntries.find((entry) => entry.id === 'baofeng-uv5r');
     expect(uv5rCatalog?.downloadUrl).toBe(

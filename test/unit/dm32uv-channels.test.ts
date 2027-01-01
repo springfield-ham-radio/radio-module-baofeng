@@ -410,7 +410,7 @@ describe('Baofeng DM-32UV memory map', () => {
     );
     const program = createCodec().decode({ contents: image, radioModel: modelId });
 
-    expect(program.settings).toEqual({});
+    expect(Object.keys(program.settings)).toEqual(['radioSettings']);
     expect(program.zones).toEqual([
       { zoneNumber: 0, name: 'ZONE ONE', channels: [0, 84, 3999] },
       { zoneNumber: 3, name: 'ZONE TWO', channels: [84, 0] },
