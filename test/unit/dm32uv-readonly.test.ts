@@ -208,7 +208,7 @@ describe('Baofeng DM-32UV read-only config', () => {
   it('is listed in package.json supportedRadios', () => {
     expect(packageJson.springfield.supportedRadios).toContain('baofeng-dm32uv');
     expect(config.id.model).toBe('baofeng-dm32uv');
-    expect(config.version).toBe('1.1.0');
-    expect(config.minApiVersion).toBe('18.15.0');
+    expect(config.version).toBe('1.2.0');
+    expect(config.minApiVersion).toBe('18.16.0');
   });
 });
