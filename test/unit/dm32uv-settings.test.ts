@@ -1135,7 +1135,9 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     const cps = declaredGroup('cps');
     expect(cps?.label).toBe(CPS_NO_MENU_LABEL);
     expect(cps?.description).toBe(CPS_NO_MENU_DESCRIPTION);
-    expect(declaredGroup('display')?.groups?.some((sub) => sub.id === 'time-set')).toBe(false);
+    expect(declaredGroup('display')?.groups?.some((sub) => sub.id === 'time-set') ?? false).toBe(
+      false,
+    );
     expect(
       settingsStruct()
         .fields.filter((field) => field.ui?.subgroup === 'time-set')
