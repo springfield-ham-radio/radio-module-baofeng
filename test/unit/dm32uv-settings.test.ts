@@ -17,10 +17,12 @@ const rootDirectory = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const memoryMap = JSON.parse(
   readFileSync(join(rootDirectory, 'src/shared/memory-maps/dm32uv-channels.json'), 'utf8'),
 ) as RadioMemoryMap;
-const radioConfig = JSON.parse(readFileSync(join(rootDirectory, 'configs/baofeng-dm32uv.json'), 'utf8')) as {
+const driverConfig = JSON.parse(readFileSync(join(rootDirectory, 'configs/baofeng-dm32uv.json'), 'utf8')) as {
+  version: string;
+  minApiVersion: string;
   memoryConfig: RadioMemoryConfig;
 };
-const memoryConfig = radioConfig.memoryConfig;
+const memoryConfig = driverConfig.memoryConfig;
 const modelId = 'baofeng-dm32uv' as RadioModelId;
 
 const PAGE_SIZE = 4096;
@@ -209,8 +211,73 @@ const KEYS_MENU_LAYOUT: Array<{
   { id: 'p2Long', label: 'Press P2 Long', number: 9, code: '6-1-2 Key Functions', order: 90 },
 ];
 
-const BOOT_VOICE_VERIFY =
-  'verify (CHIRP/qdmr vs MIT bit position; settled by on-radio hand check).';
+const MENU_LAYOUT_GROUP_IDS = ['voice', 'keys', 'display', 'other', 'gps', 'aprs'] as const;
+
+const EXPECTED_MENU_ITEMS: Record<(typeof MENU_LAYOUT_GROUP_IDS)[number], unknown[]> = {
+  voice: [{ number: 11, label: 'Ana Roger', placeholder: 'notDecoded' }],
+  keys: [
+    { number: 1, label: 'Key Lock' },
+    { number: 10, label: 'Long Press Time', placeholder: 'notDecoded' },
+  ],
+  display: [
+    { number: 10, label: 'CH Mode Display' },
+    { number: 12, label: 'Language', placeholder: 'notDecoded' },
+    { number: 13, label: 'Display DIR', placeholder: 'notDecoded' },
+    { number: 16, label: 'Time Set' },
+  ],
+  other: [
+    { number: 6, label: 'Talk Around', placeholder: 'notDecoded' },
+    { number: 9, label: 'Freq Step', placeholder: 'notDecoded' },
+    { number: 11, label: 'FM Radio', placeholder: 'notDecoded' },
+    { number: 12, label: 'FM Radio Moni', placeholder: 'notDecoded' },
+    { number: 16, label: 'Ana SQL Level', placeholder: 'notDecoded' },
+  ],
+  gps: [{ number: 2, label: 'GNSS Info', placeholder: 'noSetting' }],
+  aprs: [
+    { number: 1, label: 'APRS On/Off', placeholder: 'notDecoded' },
+    { number: 2, label: 'Upload ID', placeholder: 'notDecoded' },
+    { number: 3, label: 'Upload Type', placeholder: 'notDecoded' },
+    { number: 4, label: 'Report Channel', placeholder: 'notDecoded' },
+    { number: 6, label: 'APRS Info', placeholder: 'noSetting' },
+    { number: 8, label: 'Delete All', placeholder: 'noSetting' },
+  ],
+};
+
+const MENU_COVERAGE_MAX: Record<(typeof MENU_LAYOUT_GROUP_IDS)[number], number> = {
+  voice: 11,
+  keys: 10,
+  display: 16,
+  other: 16,
+  gps: 5,
+  aprs: 8,
+};
+
+const INTERNAL_DESCRIPTION_RE = /verify|chirp|qdmr|\bMIT\b|neonplug|cps-only/i;
+
+const CPS_NO_MENU_LABEL = 'No radio menu';
+const CPS_NO_MENU_DESCRIPTION =
+  'These settings have no menu on the radio. They are set with the programming software.';
+
+function declaredGroup(id: string) {
+  return memoryMap.groups?.find((group) => group.id === id);
+}
+
+function coveredMenuNumbers(groupId: string): Set<number> {
+  const group = declaredGroup(groupId);
+  const fromFields = settingsStruct()
+    .fields.filter((field) => !field.reserved && field.ui?.group === groupId && field.ui.menu)
+    .map((field) => field.ui!.menu!.number);
+  const fromItems = (group?.menuItems ?? []).map((item) => item.number);
+  return new Set([...fromFields, ...fromItems]);
+}
+
+function expectContiguousMenuCoverage(groupId: (typeof MENU_LAYOUT_GROUP_IDS)[number]): void {
+  const covered = coveredMenuNumbers(groupId);
+  const max = MENU_COVERAGE_MAX[groupId];
+  expect([...covered].sort((left, right) => left - right)).toEqual(
+    Array.from({ length: max }, (_, index) => index + 1),
+  );
+}
 
 const KEY_FUNCTION_BY_CODE: Record<number, string> = {
   0: 'None',
@@ -1053,5 +1120,45 @@ describe('Baofeng DM-32UV radio settings (tag 0x04)', () => {
     image[SETTINGS_PHYSICAL_PAGE * PAGE_SIZE + TAG_OFFSET] = 0xff;
     const decoded = decodeMemoryMap(memoryMap, image, memoryConfig).radioSettings as Record<string, unknown>;
     expect(decoded.powerOnLine1).not.toBe('HAMBENCH-LINE1');
+  });
+
+  it('declares menu layout on the six on-radio settings groups', () => {
+    for (const groupId of MENU_LAYOUT_GROUP_IDS) {
+      const group = declaredGroup(groupId);
+      expect(group?.layout, groupId).toBe('menu');
+      expect(group?.menuItems, groupId).toEqual(EXPECTED_MENU_ITEMS[groupId]);
+      expectContiguousMenuCoverage(groupId);
+    }
+  });
+
+  it('uses user-facing descriptions without internal map notes', () => {
+    const offenders = settingsStruct()
+      .fields.filter((field) => !field.reserved)
+      .filter((field) => INTERNAL_DESCRIPTION_RE.test(field.ui?.description ?? ''))
+      .map((field) => field.id);
+    expect(offenders).toEqual([]);
+  });
+
+  it('labels the CPS rail as No radio menu', () => {
+    const cps = declaredGroup('cps');
+    expect(cps?.label).toBe(CPS_NO_MENU_LABEL);
+    expect(cps?.description).toBe(CPS_NO_MENU_DESCRIPTION);
+    expect(declaredGroup('display')?.groups?.some((sub) => sub.id === 'time-set')).toBe(false);
+    expect(
+      settingsStruct()
+        .fields.filter((field) => field.ui?.subgroup === 'time-set')
+        .map((field) => field.id),
+    ).toEqual([]);
+  });
+
+  it('requires driver 1.2.0 and minApiVersion 18.16.0 for menu layout keys', () => {
+    expect(driverConfig.version).toBe('1.2.0');
+    expect(driverConfig.minApiVersion).toBe('18.16.0');
+  });
+
+  it('validates the memory map schema and menu consistency without errors', () => {
+    const result = new SchemaValidator().validateMemoryMap(memoryMap);
+    expect(result.valid).toBe(true);
+    expect(result.errors ?? []).toEqual([]);
   });
 });
