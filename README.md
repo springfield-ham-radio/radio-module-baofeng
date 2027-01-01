@@ -1,10 +1,8 @@
 # radio-module-baofeng
 
-JSON radio module for Baofeng UV-5R, UV-5RE Plus, and UV-5R Plus (2-band, High/Low power). Clone-protocol memory read and write; no live CAT. Also includes **Baofeng DM-32UV** as a read-only driver: 819,200-byte codeplug backup with memory-channel, zone, and general radio settings decode (73 read-only fields on settings tag `0x04`; **52** with an on-radio `ui.menu` and **21** without; several offsets marked verify in the map); channel numbers display 1-based (no write). The 3-power UV-5R+ (CHIRP's BF-F8HP) and the Quansheng UV-5R Plus (CHIRP's UV-K5) are different radios and are not this driver.
+JSON radio module for Baofeng UV-5R, UV-5RE Plus, and UV-5R Plus (2-band, High/Low power). Clone-protocol memory read and write; no live CAT. Also includes **Baofeng DM-32UV** as a read-only driver: 819,200-byte codeplug backup with memory-channel, zone, and general radio settings decode (73 read-only fields on settings tag `0x04`; **53** with an on-radio `ui.menu` and **20** without; several offsets marked verify in the map); channel numbers display 1-based (no write). The 3-power UV-5R+ (CHIRP's BF-F8HP) and the Quansheng UV-5R Plus (CHIRP's UV-K5) are different radios and are not this driver.
 
 ### DM-32UV settings menu placement (hand-check)
-
-**6-1-2 Key Functions** — `keyLockMode` 1 Key Lock; `sk1Short`–`p2Long` 2–9 Press SK1/SK2/P1/P2 Short/Long (labels as in the map). Item 10 Long Press Time is not decoded. `autoLockDelay` (Delay Time) is CPS-only under Programming software only → Keys (verify), not an on-radio menu item.
 
 **6-1-3 Display Func** — field id → menu item → label: `backlightBrightness` 1 Back Light; `backlightDuration` 2 Light Time; `powerOnDisplay` 3 Start Display; `callFontColor` 4 CallSign Color; `standbyFontColor` 5 CHG Font Color; `channelAColor` 6 CH Color A; `channelBColor` 7 CH Color B; `zoneAColor` 8 Zone Color A; `zoneBColor` 9 Zone Color B; `vfoModeA`/`vfoModeB` 10 CH Mode Display A/B; `dualWatch` 11 Dual Watch; `disableLeds` 14 LED Indicator; `menuExitTime` 15 Menu Exit Time; `showClock`/`dateFormat` 16 (subgroup Time Set). `displayModeA`/`displayModeB` are CPS-only (no menu).
 
